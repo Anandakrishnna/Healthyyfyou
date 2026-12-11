@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ExternalLink, PhoneCall } from "lucide-react";
+import { ChevronDown, ExternalLink, Menu, PhoneCall, X } from "lucide-react";
 import { AlohaLogo } from "@/components/AlohaLogo";
 import type { CategoryFilter } from "@/components/PolicyGrid";
 import { INSURANCE_CATEGORIES, NEW_INDIA_POLICIES } from "@/data/phase1Policies";
@@ -22,6 +22,7 @@ export function Navbar({
   onOpenAdvisor,
 }: NavbarProps) {
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
 
   const featuredPolicies = NEW_INDIA_POLICIES.filter((p) => p.isFeatured);
@@ -30,11 +31,13 @@ export function Navbar({
     const handleOutsideClick = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setOpenMenu(null);
+        setMobileMenuOpen(false);
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpenMenu(null);
+        setMobileMenuOpen(false);
       }
     };
 
@@ -52,13 +55,19 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[var(--line)] bg-white/95 shadow-2xs backdrop-blur">
-      <div
-        ref={navRef}
-        className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-10"
-      >
-        <Link href="/#home" aria-label="ALOHA home" onClick={() => setOpenMenu(null)}>
-          <AlohaLogo />
-        </Link>
+      <div ref={navRef}>
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-8 sm:py-3.5 lg:px-10">
+          <Link
+            href="/#home"
+            aria-label="Healthyyfyou home"
+            className="min-w-0 shrink-0"
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileMenuOpen(false);
+            }}
+          >
+            <AlohaLogo />
+          </Link>
 
         <nav
           aria-label="Primary navigation"
@@ -252,27 +261,89 @@ export function Navbar({
           </div>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => {
               setOpenMenu(null);
+              setMobileMenuOpen(false);
               onOpenAdvisor();
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--teal)] bg-transparent px-3.5 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)]/8 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--teal)] bg-transparent px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--teal)] hover:bg-[var(--teal)]/8 transition-colors sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm"
           >
-            <PhoneCall className="h-4 w-4" aria-hidden="true" />
+            <PhoneCall className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             <span>Talk to Advisor</span>
           </button>
 
           <Link
             href="/plans"
-            onClick={() => setOpenMenu(null)}
-            className="rounded-lg border border-[var(--teal)] bg-transparent px-4 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileMenuOpen(false);
+            }}
+            className="hidden rounded-lg border border-[var(--teal)] bg-transparent px-4 py-2 text-sm font-semibold whitespace-nowrap text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors sm:inline-flex"
           >
             Compare Plans
           </Link>
+
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] p-1.5 text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors lg:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="border-t border-[var(--line)] bg-white px-4 py-3 lg:hidden"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-2 text-sm font-medium">
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/#home"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 hover:border-[var(--teal)] hover:text-[var(--teal)]"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/plans"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onSelectCategory?.(null);
+                  }}
+                  className="rounded-full border border-[var(--teal)] bg-[var(--surface)] px-3.5 py-1.5 font-semibold text-[var(--teal)]"
+                >
+                  Plans &amp; PDFs
+                </Link>
+                <Link
+                  href="/#policy-guidelines"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 hover:border-[var(--teal)] hover:text-[var(--teal)]"
+                >
+                  Policy Guidelines
+                </Link>
+                <Link
+                  href="/#contacts"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 hover:border-[var(--teal)] hover:text-[var(--teal)]"
+                >
+                  Contacts
+                </Link>
+              </div>
+            </div>
+          </nav>
+        )}
       </div>
     </header>
   );

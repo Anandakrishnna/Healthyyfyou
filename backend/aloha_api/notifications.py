@@ -58,7 +58,7 @@ def _send_webhook_with_retry(url: str, payload: dict[str, Any], max_attempts: in
 
 def _send_email_alert(recipient: str, payload: dict[str, Any]) -> None:
     subject = (
-        f"[ALOHA Lead] {payload.get('name')} — {payload.get('product_interest')}"
+        f"[Healthyyfyou Lead] {payload.get('name')} — {payload.get('product_interest')}"
     )
     body = (
         "New qualified lead submitted with explicit DPDP consent:\n\n"

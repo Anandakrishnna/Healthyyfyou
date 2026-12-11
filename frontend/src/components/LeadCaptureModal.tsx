@@ -407,6 +407,8 @@ export function LeadCaptureModal({
             {/* Explicit DPDP consent */}
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 text-xs leading-relaxed">
               <input
+                id="lead-dpdp-consent"
+                name="dpdp_consent"
                 type="checkbox"
                 checked={dpdpConsent}
                 onChange={(event) => setDpdpConsent(event.target.checked)}

@@ -64,7 +64,7 @@ export function Footer({ onOpenAdvisor }: FooterProps) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs opacity-70">
-          <p>© {new Date().getFullYear()} ALOHA</p>
+          <p>© {new Date().getFullYear()} Healthyyfyou</p>
           <p>Source basis: New India Assurance public product disclosures</p>
         </div>
       </div>

@@ -233,6 +233,8 @@ export function PolicyAssistantSection({
                 className="flex items-center gap-2 border-t border-[var(--line)] bg-white p-3.5"
               >
                 <input
+                  id="policy-assistant-question"
+                  name="question"
                   type="text"
                   value={input}
                   onChange={(event) => setInput(event.target.value)}

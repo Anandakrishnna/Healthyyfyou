@@ -15,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ALOHA — New India Assurance Health Insurance Plans & Key Terms",
+  title: "Healthyyfyou — New India Assurance Health Insurance Plans & Key Terms",
   description:
     "Compare New India Assurance health insurance policies with verified policy terms, sub-limits, waiting periods, and clear eligibility details.",
 };

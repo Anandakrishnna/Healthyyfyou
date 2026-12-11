@@ -99,7 +99,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
         <div className="hero-reveal space-y-7 lg:col-span-6">
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--teal)]/25 bg-[var(--surface)] px-4 py-1.5 text-xs font-semibold tracking-wide text-[var(--teal)]">
             <Sun className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-            <span>WELCOME TO ALOHA · NEW INDIA ASSURANCE</span>
+            <span>WELCOME TO HEALTHYYFYOU · NEW INDIA ASSURANCE</span>
           </div>
 
           <h1 className="text-3xl leading-[1.12] font-semibold tracking-tight sm:text-5xl">

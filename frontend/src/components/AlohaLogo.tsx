@@ -1,6 +1,6 @@
 export function AlohaLogo() {
   return (
-    <span className="inline-flex items-center gap-3">
+    <span className="inline-flex items-center gap-2 sm:gap-3">
       <svg
         width="38"
         height="38"
@@ -8,7 +8,7 @@ export function AlohaLogo() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="h-8 w-8 shrink-0 sm:h-[38px] sm:w-[38px]"
       >
         {/* Outer soft teal shield-arch */}
         <path
@@ -25,10 +25,10 @@ export function AlohaLogo() {
       </svg>
 
       <span className="leading-none">
-        <span className="font-editorial block text-xl font-bold tracking-tight">
-          ALOHA
+        <span className="font-editorial block text-lg font-bold tracking-tight sm:text-xl">
+          Healthyyfyou
         </span>
-        <span className="mt-1 block text-xs opacity-75">
+        <span className="mt-0.5 block text-[11px] opacity-75 sm:mt-1 sm:text-xs">
           New India Health Plans
         </span>
       </span>
