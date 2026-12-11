@@ -4,27 +4,77 @@ import { useState } from "react";
 import { ArogyaSnapshot } from "@/components/ArogyaSnapshot";
 import { Footer } from "@/components/Footer";
 import { HeroMatcher } from "@/components/HeroMatcher";
+import { LeadCaptureModal } from "@/components/LeadCaptureModal";
 import { Navbar } from "@/components/Navbar";
 import { PlanDetailsModal } from "@/components/PlanDetailsModal";
-import { PolicyGrid } from "@/components/PolicyGrid";
+import { PolicyAssistantSection } from "@/components/PolicyAssistantSection";
+import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
+import { ScrollButtons } from "@/components/ScrollButtons";
+import { trackFunnelEvent } from "@/lib/api";
 import type { PolicySummary } from "@/types/aloha";
 
 export default function HomePage() {
   const [selectedPolicy, setSelectedPolicy] = useState<PolicySummary | null>(null);
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>(null);
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
+  const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+
+  const openPolicyDetails = (policy: PolicySummary) => {
+    setSelectedPolicy(policy);
+    void trackFunnelEvent("tradeoff_viewed", chatSessionId, {
+      product_slug: policy.slug,
+    });
+  };
+
+  const openLeadCapture = (policy: PolicySummary | null = null) => {
+    setLeadPolicy(policy);
+    setLeadModalOpen(true);
+    void trackFunnelEvent("take_plan_clicked", chatSessionId, {
+      product_slug: policy?.slug ?? "advisor_general",
+    });
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <Navbar />
+      <Navbar
+        onSelectPolicy={openPolicyDetails}
+        onSelectCategory={setActiveCategory}
+        onOpenAdvisor={() => openLeadCapture(null)}
+      />
       <main className="flex-1">
-        <HeroMatcher onSelectPolicy={setSelectedPolicy} />
-        <PolicyGrid onSelectPolicy={setSelectedPolicy} />
+        <HeroMatcher
+          onSelectPolicy={openPolicyDetails}
+          onTakePlan={(policy) => openLeadCapture(policy)}
+        />
+        <PolicyGrid
+          mode="featured"
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+          onSelectPolicy={openPolicyDetails}
+          onTakePlan={(policy) => openLeadCapture(policy)}
+        />
         <ArogyaSnapshot />
+        <PolicyAssistantSection
+          sessionId={chatSessionId}
+          onSessionIdChange={setChatSessionId}
+          onSelectPolicy={openPolicyDetails}
+          onTakePlan={(policy) => openLeadCapture(policy)}
+        />
       </main>
-      <Footer />
+      <Footer onOpenAdvisor={() => openLeadCapture(null)} />
       <PlanDetailsModal
         policy={selectedPolicy}
         onClose={() => setSelectedPolicy(null)}
+        onTakePlan={(policy) => openLeadCapture(policy)}
       />
+      <LeadCaptureModal
+        open={leadModalOpen}
+        initialPolicy={leadPolicy}
+        sessionId={chatSessionId}
+        onClose={() => setLeadModalOpen(false)}
+      />
+      <ScrollButtons />
     </div>
   );
 }

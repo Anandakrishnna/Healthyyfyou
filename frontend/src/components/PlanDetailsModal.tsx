@@ -1,15 +1,38 @@
 "use client";
 
 import { useEffect } from "react";
-import { ExternalLink, ShieldAlert, X } from "lucide-react";
-import type { PolicySummary } from "@/types/aloha";
+import { CheckCircle2, ExternalLink, FileText, Info, X } from "lucide-react";
+import type { PolicySummary, ProductCategory } from "@/types/aloha";
 
 interface PlanDetailsModalProps {
   policy: PolicySummary | null;
   onClose: () => void;
+  onTakePlan: (policy: PolicySummary) => void;
 }
 
-export function PlanDetailsModal({ policy, onClose }: PlanDetailsModalProps) {
+const CATEGORY_LABELS: Record<
+  ProductCategory,
+  { label: string; badgeClass: string }
+> = {
+  retail: {
+    label: "Retail & Individual Policy",
+    badgeClass: "bg-[var(--teal)]/15 text-[var(--teal)]",
+  },
+  group: {
+    label: "Group / Bank / Scheme",
+    badgeClass: "bg-[var(--ink)]/10 text-[var(--ink)]",
+  },
+  rider: {
+    label: "Optional Rider / Add-on",
+    badgeClass: "bg-[var(--accent)]/15 text-[var(--accent)]",
+  },
+};
+
+export function PlanDetailsModal({
+  policy,
+  onClose,
+  onTakePlan,
+}: PlanDetailsModalProps) {
   useEffect(() => {
     if (!policy) return;
 
@@ -31,7 +54,7 @@ export function PlanDetailsModal({ policy, onClose }: PlanDetailsModalProps) {
 
   if (!policy) return null;
 
-  const isNiche = policy.tier === "niche";
+  const badge = CATEGORY_LABELS[policy.category];
 
   return (
     <div
@@ -49,13 +72,9 @@ export function PlanDetailsModal({ policy, onClose }: PlanDetailsModalProps) {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  isNiche
-                    ? "bg-[var(--accent)]/15 text-[var(--accent)]"
-                    : "bg-[var(--teal)]/15 text-[var(--teal)]"
-                }`}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${badge.badgeClass}`}
               >
-                {isNiche ? "Niche Plan" : "Standard Plan"}
+                #{policy.id} · {badge.label}
               </span>
               {policy.uin && (
                 <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs opacity-80">
@@ -91,11 +110,11 @@ export function PlanDetailsModal({ policy, onClose }: PlanDetailsModalProps) {
           ))}
         </div>
 
-        {/* Honest Limitation callout */}
-        <div className="mt-6 rounded-xl border border-[var(--rose)] bg-[var(--surface)] p-4 sm:p-5">
+        {/* Good to know callout */}
+        <div className="mt-6 rounded-xl border border-[var(--rose)]/45 bg-[var(--surface)] p-4 sm:p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--rose)]">
-            <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Key Limitations &amp; Tradeoffs</span>
+            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Good to Know &amp; Key Tradeoffs</span>
           </div>
           <p className="mt-1.5 text-sm leading-relaxed opacity-90">
             {policy.keyLimitation}
@@ -129,15 +148,39 @@ export function PlanDetailsModal({ policy, onClose }: PlanDetailsModalProps) {
             Source: New India Assurance public product terms. Final claims are governed by
             the official Policy Schedule, Customer Information Sheet (CIS), and wording.
           </p>
-          <a
-            href={policy.officialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[var(--teal)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
-          >
-            <span>Official NIA Page</span>
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            {policy.pdfUrl && (
+              <a
+                href={policy.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{policy.pdfLabel ?? "Open PDF"}</span>
+              </a>
+            )}
+            <a
+              href={policy.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--teal)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--surface)] transition-colors"
+            >
+              <span>Official NIA Page</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onTakePlan(policy);
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>Take This Plan</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

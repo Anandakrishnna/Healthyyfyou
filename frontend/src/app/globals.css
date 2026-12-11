@@ -1,34 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #16231f;
-  --paper: #efeee6;
-  --surface: #f7f6f0;
-  --accent: #c9811f;
-  --teal: #2f6f62;
-  --rose: #a84e36;
-  --line: rgba(22, 35, 31, 0.14);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #edeee8;
-    --paper: #10140f;
-    --surface: #181e17;
-    --accent: #e2a33d;
-    --teal: #499b89;
-    --rose: #d3765c;
-    --line: rgba(237, 238, 232, 0.16);
-  }
+  --ink: #172722;
+  --paper: #ffffff;
+  --surface: #f7faf9;
+  --accent: #e08e26;
+  --teal: #1f7a68;
+  --rose: #b8563c;
+  --line: rgba(23, 39, 34, 0.1);
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-}
-
-html.aloha-large-text {
-  font-size: 18px;
+  color-scheme: light;
 }
 
 body {

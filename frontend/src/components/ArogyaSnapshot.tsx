@@ -1,29 +1,29 @@
 import { NEW_INDIA_POLICIES } from "@/data/phase1Policies";
 
-const JOURNEY_STEPS = [
+const POLICY_GUIDELINES = [
   {
     step: "01",
-    title: "Select who needs cover",
+    title: "Match UIN, CIS & wording",
     description:
-      "Match yourself, a family floater, senior parents (60+), or a threshold top-up plan.",
+      "Always match the policy UIN and effective date to the current Customer Information Sheet (CIS), prospectus, and policy wording.",
   },
   {
     step: "02",
-    title: "Inspect verified terms",
+    title: "Confirm plan eligibility",
     description:
-      "Check room-rent caps, ICU limits, AYUSH cover, co-pays, and waiting periods in plain tables.",
+      "Group, bank-affinity, CGHS (such as Paripoorna Ayush Bima), and government schemes may not be open to individual retail buyers.",
   },
   {
     step: "03",
-    title: "Weigh every limitation",
+    title: "Check sub-limits, not just SI",
     description:
-      "Review real sub-limits, co-pay percentages, and eligibility restrictions before deciding.",
+      "Compare daily room-rent and ICU caps, cataract/modern procedure ceilings, and top-up per-claim vs. aggregate thresholds.",
   },
   {
     step: "04",
-    title: "Connect when ready",
+    title: "Verify waits, co-pays & network",
     description:
-      "Final premium quotes and policy issuance happen directly through an IRDAI-licensed advisor.",
+      "Distinguish co-pay, deductibles, and zone co-pay; confirm initial, specified-illness, and PED waits plus cashless hospital status.",
   },
 ];
 
@@ -34,7 +34,7 @@ export function ArogyaSnapshot() {
     <>
       <section
         id="arogya-facts"
-        className="w-full border-b border-[var(--line)] bg-[var(--paper)]"
+        className="w-full scroll-mt-24 border-b border-[var(--line)] bg-[var(--paper)]"
       >
         <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-24">
           <div className="space-y-5 lg:col-span-5">
@@ -49,7 +49,7 @@ export function ArogyaSnapshot() {
               published Arogya Sanjeevani Policy terms—so you can review exact caps and
               waiting periods without reading a 40-page PDF.
             </p>
-            <aside className="rounded-xl border border-[var(--rose)] bg-[var(--surface)] p-5 text-sm leading-relaxed">
+            <aside className="rounded-xl border border-[var(--rose)]/45 bg-[var(--surface)] p-5 text-sm leading-relaxed">
               <p className="font-semibold text-[var(--rose)]">
                 Before choosing Arogya Sanjeevani
               </p>
@@ -83,29 +83,39 @@ export function ArogyaSnapshot() {
       </section>
 
       <section
-        id="how-it-works"
-        className="w-full border-b border-[var(--line)] bg-[var(--surface)]"
+        id="policy-guidelines"
+        className="relative w-full scroll-mt-24 overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]"
       >
-        <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+        {/* Subtle decorative background circles behind Policy Guidelines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 right-10 h-72 w-72 rounded-full bg-[var(--accent)]/[0.08]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-[var(--teal)]/[0.08]"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
-              How It Works
+              Policy Guidelines
             </p>
             <h2 className="text-2xl font-semibold sm:text-4xl">
-              Four clear steps from comparison to cover.
+              Essential guidelines before you pick a policy.
             </h2>
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {JOURNEY_STEPS.map((item) => (
+            {POLICY_GUIDELINES.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6"
+                className="rounded-2xl border border-[var(--line)] bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
               >
-                <span className="font-editorial text-3xl font-bold text-[var(--accent)]">
+                <span className="font-editorial inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)]/15 text-xl font-bold text-[var(--accent)]">
                   {item.step}
                 </span>
-                <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
+                <h3 className="mt-4 text-lg font-semibold">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed opacity-80">
                   {item.description}
                 </p>
