@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #16231f;
+  --paper: #efeee6;
+  --surface: #f7f6f0;
+  --accent: #c9811f;
+  --teal: #2f6f62;
+  --rose: #a84e36;
+  --line: rgba(22, 35, 31, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #edeee8;
+    --paper: #10140f;
+    --surface: #181e17;
+    --accent: #e2a33d;
+    --teal: #499b89;
+    --rose: #d3765c;
+    --line: rgba(237, 238, 232, 0.16);
+  }
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html.aloha-large-text {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-editorial {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes aloha-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-reveal {
+  animation: aloha-reveal 480ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-reveal {
+    animation: none !important;
+  }
+}
