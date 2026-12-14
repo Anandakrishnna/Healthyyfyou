@@ -41,15 +41,19 @@ class ProductEndpointTests(SimpleTestCase):
         cache.clear()
         self.client = APIClient()
 
-    def test_list_products_returns_five_verified_products(self) -> None:
+    def test_list_products_returns_eight_verified_products(self) -> None:
         response = self.client.get("/api/products/")
         self.assertEqual(response.status_code, 200)
         products = response.json()["products"]
-        self.assertEqual(len(products), 5)
+        self.assertEqual(len(products), 8)
         self.assertEqual(products[0]["slug"], "arogya-sanjeevani")
         self.assertEqual(products[0]["uin"], "NIAHLIP25044V022425")
         self.assertTrue(len(products[0]["honest_tradeoffs"]) >= 1)
         self.assertTrue(len(products[0]["facts"]) >= 15)
+        slugs = {p["slug"] for p in products}
+        self.assertIn("yuva-bharat-health-policy", slugs)
+        self.assertIn("new-india-mediclaim-policy", slugs)
+        self.assertIn("new-india-floater-mediclaim", slugs)
 
     def test_product_detail_returns_single_product_or_404(self) -> None:
         ok_res = self.client.get("/api/products/arogya-sanjeevani/")
@@ -290,6 +294,41 @@ class LeadCaptureAndNotificationTests(SimpleTestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Meera Pillai", mail.outbox[0].body)
         self.assertIn("+919847012345", mail.outbox[0].body)
+
+    @override_settings(
+        SUPABASE_URL="",
+        SUPABASE_SERVICE_ROLE_KEY="",
+        PARTNER_WEBHOOK_URL="https://partner.example.com/webhook",
+        PARTNER_NOTIFY_EMAIL="",
+        EMAIL_HOST="",
+    )
+    @patch("aloha_api.notifications.httpx.post")
+    def test_lead_capture_computes_age_from_dob_and_preserves_family_dobs(
+        self,
+        mock_httpx_post: MagicMock,
+    ) -> None:
+        mock_httpx_post.return_value = SimpleNamespace(
+            raise_for_status=lambda: None,
+            status_code=200,
+        )
+        res = self.client.post(
+            "/api/leads/",
+            {
+                "name": "Suresh Kumar",
+                "phone": "9847123456",
+                "dob": "1964-05-15",
+                "city": "Ernakulam",
+                "product_interest": "new-india-mediclaim-policy",
+                "family_details": "Self (DOB 1964-05-15), Spouse (DOB 1968-09-20)",
+                "dpdp_consent": True,
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 201)
+        posted = mock_httpx_post.call_args.kwargs["json"]
+        self.assertGreaterEqual(posted["age"], 60)
+        self.assertIn("Proposer DOB: 1964-05-15", posted["family_details"])
+        self.assertIn("Spouse (DOB 1968-09-20)", posted["family_details"])
 
 
 class AnalyticsEventEndpointTests(SimpleTestCase):

@@ -19,20 +19,23 @@ from scripts.ingest_policies import ingest_policies
 
 
 class PolicyKnowledgeBaseTests(SimpleTestCase):
-    def test_all_five_phase1_policies_parse_without_empty_chunks(self) -> None:
+    def test_all_eight_phase1_policies_parse_without_empty_chunks(self) -> None:
         chunks = load_all_policy_chunks()
         slugs = {chunk.product_slug for chunk in chunks}
         self.assertEqual(
             slugs,
             {
                 "arogya-sanjeevani",
+                "yuva-bharat-health-policy",
+                "new-india-mediclaim-policy",
+                "new-india-floater-mediclaim",
                 "top-up-mediclaim",
                 "premier-mediclaim",
                 "sixty-plus-mediclaim",
                 "paripoorna-ayush-bima",
             },
         )
-        self.assertGreaterEqual(len(chunks), 50)
+        self.assertGreaterEqual(len(chunks), 70)
 
     def test_arogya_sanjeevani_section5_facts_intact(self) -> None:
         chunks = load_all_policy_chunks()
@@ -69,6 +72,9 @@ class PolicyKnowledgeBaseTests(SimpleTestCase):
         tradeoffs = extract_honest_tradeoffs()
         for slug in (
             "arogya-sanjeevani",
+            "yuva-bharat-health-policy",
+            "new-india-mediclaim-policy",
+            "new-india-floater-mediclaim",
             "top-up-mediclaim",
             "premier-mediclaim",
             "sixty-plus-mediclaim",
@@ -79,7 +85,7 @@ class PolicyKnowledgeBaseTests(SimpleTestCase):
 
     def test_ingest_dry_run_counts_all_chunks(self) -> None:
         count = ingest_policies(dry_run=True)
-        self.assertGreaterEqual(count, 50)
+        self.assertGreaterEqual(count, 70)
 
 
 class RagRetrievalAndGuardrailTests(SimpleTestCase):
@@ -200,3 +206,24 @@ class RagRetrievalAndGuardrailTests(SimpleTestCase):
         call_kwargs = mock_instance.messages.create.call_args.kwargs
         self.assertIn("VERIFIED POLICY CHUNKS:", call_kwargs["system"])
         self.assertIn("₹5,000/day", call_kwargs["system"])
+
+    @override_settings(ANTHROPIC_API_KEY="")
+    def test_age_bracket_routing_for_yuva_bharat_and_mediclaim(self) -> None:
+        young_reply = run_mitram_turn(
+            "I am 29 years old looking for an individual plan",
+            state=ConversationState(step=2, target_need="self"),
+        )
+        self.assertIn("yuva-bharat-health-policy", young_reply.recommended_products)
+        self.assertIsNotNone(young_reply.tradeoff_note)
+
+        mid_individual = run_mitram_turn(
+            "My age is 52 looking for individual cover",
+            state=ConversationState(step=2, target_need="self"),
+        )
+        self.assertIn("new-india-mediclaim-policy", mid_individual.recommended_products)
+
+        mid_family = run_mitram_turn(
+            "My age is 50 looking for family floater cover",
+            state=ConversationState(step=2, target_need="family"),
+        )
+        self.assertIn("new-india-floater-mediclaim", mid_family.recommended_products)

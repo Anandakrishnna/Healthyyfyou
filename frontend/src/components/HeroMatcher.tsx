@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { NEW_INDIA_POLICIES } from "@/data/phase1Policies";
 import {
+  addQuickMatchMember,
+  isSelfRelation,
   matchPolicyForMembers,
   QUICK_MEMBER_RELATIONS,
   type QuickMatchMember,
@@ -43,26 +45,21 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
   const [wantsTopUp, setWantsTopUp] = useState<boolean>(false);
   const [formHint, setFormHint] = useState<string | null>(null);
 
+  const hasSelf = members.some((m) => isSelfRelation(m.relation));
   const matchResult = matchPolicyForMembers(members, wantsTopUp);
   const matchedPolicy =
     NEW_INDIA_POLICIES.find((p) => p.slug === matchResult.policySlug) ??
     NEW_INDIA_POLICIES[0];
 
   const addMember = (relation: string, age: number | null = null) => {
-    setFormHint(null);
-    if (members.length >= 8) {
-      setFormHint("Up to 8 members can be added here—mention extra members in notes.");
-      return;
+    const result = addQuickMatchMember(members, relation, age);
+    setFormHint(result.error);
+    if (!result.error) {
+      setMembers(result.members);
+      if (isSelfRelation(relation) && isSelfRelation(customRelation)) {
+        setCustomRelation("Spouse");
+      }
     }
-    const cleanRelation = relation.trim() || "Member";
-    setMembers((prev) => [
-      ...prev,
-      {
-        id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        relation: cleanRelation,
-        age,
-      },
-    ]);
   };
 
   const handleManualAdd = (event: React.FormEvent<HTMLFormElement>) => {
@@ -253,18 +250,27 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
 
                 {/* Quick preset adders */}
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {QUICK_ADD_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() =>
-                        addMember(preset.relation, preset.defaultAge ?? null)
-                      }
-                      className="rounded-full border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-medium hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
+                  {QUICK_ADD_PRESETS.map((preset) => {
+                    const disabled = isSelfRelation(preset.relation) && hasSelf;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        disabled={disabled}
+                        title={disabled ? "Self is already added" : undefined}
+                        onClick={() =>
+                          addMember(preset.relation, preset.defaultAge ?? null)
+                        }
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          disabled
+                            ? "cursor-not-allowed border-[var(--line)] bg-[var(--surface)] opacity-45"
+                            : "border-[var(--line)] bg-white hover:border-[var(--teal)] hover:text-[var(--teal)]"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     aria-expanded={showCustomForm}
@@ -293,8 +299,12 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                         className="w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs font-medium focus:border-[var(--teal)] focus:outline-none"
                       >
                         {QUICK_MEMBER_RELATIONS.map((rel) => (
-                          <option key={rel} value={rel}>
-                            {rel}
+                          <option
+                            key={rel}
+                            value={rel}
+                            disabled={rel === "Self" && hasSelf}
+                          >
+                            {rel === "Self" && hasSelf ? "Self (already added)" : rel}
                           </option>
                         ))}
                       </select>

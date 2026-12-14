@@ -31,6 +31,45 @@ export const QUICK_MEMBER_RELATIONS: QuickMemberRelation[] = [
   "Other",
 ];
 
+export const isSelfRelation = (relation: string): boolean =>
+  /^self$/i.test(relation.trim());
+
+/** Add a member while preventing duplicate Self entries and capping total members. */
+export function addQuickMatchMember(
+  members: QuickMatchMember[],
+  relation: string,
+  age: number | null = null,
+  maxMembers = 8
+): { members: QuickMatchMember[]; error: string | null } {
+  const cleanRelation = relation.trim() || "Member";
+
+  if (isSelfRelation(cleanRelation) && members.some((m) => isSelfRelation(m.relation))) {
+    return {
+      members,
+      error: "Self can only be added once.",
+    };
+  }
+
+  if (members.length >= maxMembers) {
+    return {
+      members,
+      error: `Up to ${maxMembers} members can be added here—mention extra members in notes.`,
+    };
+  }
+
+  return {
+    members: [
+      ...members,
+      {
+        id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        relation: cleanRelation,
+        age,
+      },
+    ],
+    error: null,
+  };
+}
+
 /**
  * Determine the most suitable New India Assurance starting plan from
  * optionally added household members and top-up preference.

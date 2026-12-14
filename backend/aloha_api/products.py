@@ -7,6 +7,9 @@ from .knowledge import load_all_policy_chunks
 
 PRODUCT_DISPLAY_ORDER = (
     "arogya-sanjeevani",
+    "yuva-bharat-health-policy",
+    "new-india-mediclaim-policy",
+    "new-india-floater-mediclaim",
     "top-up-mediclaim",
     "premier-mediclaim",
     "sixty-plus-mediclaim",

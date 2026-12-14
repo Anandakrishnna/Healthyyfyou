@@ -1,5 +1,7 @@
 """DRF serializers for ALOHA Phase 3 API endpoints."""
+from datetime import date
 import re
+from typing import Any
 from rest_framework import serializers
 
 ALLOWED_FUNNEL_EVENTS = (
@@ -25,20 +27,53 @@ class ChatRequestSerializer(serializers.Serializer):
 
 
 class LeadCaptureSerializer(serializers.Serializer):
-    """Minimal 4-field + explicit DPDP consent payload for partner handoff."""
+    """Minimal 4-field (+ optional DOB & family details) + DPDP consent payload."""
 
     name = serializers.CharField(min_length=2, max_length=120, trim_whitespace=True)
     phone = serializers.CharField(max_length=20, trim_whitespace=True)
-    age = serializers.IntegerField(min_value=18, max_value=110)
+    age = serializers.IntegerField(
+        min_value=18, max_value=110, required=False, allow_null=True
+    )
+    dob = serializers.DateField(required=False, allow_null=True)
     city = serializers.CharField(min_length=2, max_length=120, trim_whitespace=True)
     product_interest = serializers.CharField(
         min_length=2, max_length=120, trim_whitespace=True
     )
     family_details = serializers.CharField(
-        required=False, allow_blank=True, max_length=300, default=""
+        required=False, allow_blank=True, max_length=600, default=""
     )
     session_id = serializers.UUIDField(required=False, allow_null=True)
     dpdp_consent = serializers.BooleanField()
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        dob: date | None = attrs.pop("dob", None)
+        age: int | None = attrs.get("age")
+
+        if dob is not None:
+            today = date.today()
+            if dob > today:
+                raise serializers.ValidationError({"dob": "Date of birth cannot be in the future."})
+            computed_age = today.year - dob.year - (
+                (today.month, today.day) < (dob.month, dob.day)
+            )
+            if computed_age < 18 or computed_age > 110:
+                raise serializers.ValidationError(
+                    {"dob": "Proposer age calculated from DOB must be between 18 and 110."}
+                )
+            if age is None:
+                attrs["age"] = computed_age
+            dob_note = f"Proposer DOB: {dob.isoformat()}"
+            existing_family = (attrs.get("family_details") or "").strip()
+            if dob_note not in existing_family:
+                attrs["family_details"] = (
+                    f"{dob_note} | {existing_family}" if existing_family else dob_note
+                )[:600]
+        elif age is None:
+            raise serializers.ValidationError(
+                {"age": "Provide either your age (18–110) or date of birth."}
+            )
+
+        return attrs
 
     def validate_phone(self, value: str) -> str:
         digits = re.sub(r"[\s\-().+]", "", value)

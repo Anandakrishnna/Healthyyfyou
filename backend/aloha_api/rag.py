@@ -141,7 +141,11 @@ def _tokenize(text: str) -> set[str]:
 
 
 def _score_local_chunk(query_tokens: set[str], query_lower: str, chunk: PolicyChunk) -> float:
-    chunk_tokens = _tokenize(chunk.content) | _tokenize(chunk.section_title)
+    chunk_tokens = (
+        _tokenize(chunk.content)
+        | _tokenize(chunk.section_title)
+        | _tokenize(chunk.product_name)
+    )
     if not query_tokens or not chunk_tokens:
         return 0.0
     overlap = len(query_tokens & chunk_tokens)
@@ -150,8 +154,8 @@ def _score_local_chunk(query_tokens: set[str], query_lower: str, chunk: PolicyCh
     attr = str(chunk.metadata.get("attribute", "")).lower()
     if attr and attr in query_lower:
         score += 0.35
-    if chunk.product_slug.replace("-", " ") in query_lower:
-        score += 0.25
+    if chunk.product_slug.replace("-", " ") in query_lower or chunk.product_name.lower() in query_lower:
+        score += 0.30
     return min(score, 1.0)
 
 
@@ -223,22 +227,31 @@ def _extract_profile_updates(message: str, state: ConversationState) -> None:
     lower = message.lower()
 
     if not state.target_need:
-        if any(word in lower for word in ("parent", "senior", "60+", "mother", "father", "mom", "dad")):
+        if any(word in lower for word in ("parent", "senior", "60+", "65+", "mother", "father", "mom", "dad")):
             state.target_need = "parent"
         elif any(word in lower for word in ("ayush", "ayurveda", "homeopathy", "cghs")):
             state.target_need = "ayush"
         elif any(word in lower for word in ("top-up", "top up", "deductible", "existing policy", "existing cover")):
             state.target_need = "topup"
-        elif any(word in lower for word in ("family", "spouse", "wife", "husband", "child", "kids")):
+        elif any(word in lower for word in ("family", "spouse", "wife", "husband", "child", "kids", "floater")):
             state.target_need = "family"
-        elif any(word in lower for word in ("self", "myself", "me", "individual")):
+        elif any(word in lower for word in ("self", "myself", "me", "individual", "yuva", "mediclaim")):
             state.target_need = "self"
 
-    age_match = re.search(r"\b(?:age|aged|i am|he is|she is)\s*(\d{2})\b", lower)
-    if age_match:
-        state.qualifying["age"] = int(age_match.group(1))
-    elif re.search(r"\b(6[0-9]|7[0-9]|8[0-9])\b", lower) and "age" not in state.qualifying:
-        state.qualifying["age"] = int(re.search(r"\b(6[0-9]|7[0-9]|8[0-9])\b", lower).group(1))
+    explicit_age = re.search(
+        r"(?:\b(?:age|aged|i am|he is|she is|my age is)\s*[:=]?\s*(\d{2})\b|\b(\d{2})\s*(?:years?|yrs?)(?:\s*old)?\b)",
+        lower,
+    )
+    if explicit_age:
+        parsed_age = int(explicit_age.group(1) or explicit_age.group(2))
+        if 18 <= parsed_age <= 99:
+            state.qualifying["age"] = parsed_age
+    elif re.search(r"\b(?:45\s*[-–to]+\s*60|46\s*[-–to]+\s*59)\b", lower):
+        state.qualifying.setdefault("age", 50)
+    elif re.search(r"\b18\s*[-–to]+\s*45\b", lower):
+        state.qualifying.setdefault("age", 30)
+    elif re.search(r"\b(6[0-9]|7[0-9]|8[0-9]|9[0-9])\b", lower) and "age" not in state.qualifying:
+        state.qualifying["age"] = int(re.search(r"\b(6[0-9]|7[0-9]|8[0-9]|9[0-9])\b", lower).group(1))
 
     if any(word in lower for word in ("existing cover", "already have", "base policy", "no cover", "first policy")):
         state.qualifying["existing_cover"] = (
@@ -256,7 +269,11 @@ def recommend_products_for_state(state: ConversationState, message: str) -> list
     recs: list[str] = []
 
     age = state.qualifying.get("age")
-    if state.target_need == "parent" or (isinstance(age, int) and age >= 60) or "sixty" in lower:
+    if "arogya" in lower and not (
+        state.target_need == "parent" or (isinstance(age, int) and age >= 60)
+    ):
+        recs.append("arogya-sanjeevani")
+    elif state.target_need == "parent" or (isinstance(age, int) and age >= 60) or "sixty" in lower or "65+" in lower or "60+" in lower:
         recs.append("sixty-plus-mediclaim")
         recs.append("arogya-sanjeevani")
     elif state.target_need == "topup" or "top-up" in lower or "top up" in lower:
@@ -267,10 +284,27 @@ def recommend_products_for_state(state: ConversationState, message: str) -> list
             recs.extend(["paripoorna-ayush-bima", "arogya-sanjeevani"])
         else:
             recs.extend(["arogya-sanjeevani", "paripoorna-ayush-bima"])
+    elif "yuva" in lower or (isinstance(age, int) and 18 <= age <= 45):
+        if state.target_need == "family" or "family" in lower or "floater" in lower:
+            recs.extend(["yuva-bharat-health-policy", "new-india-floater-mediclaim"])
+        else:
+            recs.extend(["yuva-bharat-health-policy", "new-india-mediclaim-policy"])
+    elif (
+        (isinstance(age, int) and 46 <= age <= 59)
+        or "new india mediclaim" in lower
+        or "floater mediclaim" in lower
+    ):
+        if state.target_need == "family" or "family" in lower or "floater" in lower:
+            recs.extend(["new-india-floater-mediclaim", "new-india-mediclaim-policy"])
+        else:
+            recs.extend(["new-india-mediclaim-policy", "new-india-floater-mediclaim"])
     elif state.target_need == "family" or "premier" in lower:
-        recs.extend(["arogya-sanjeevani", "premier-mediclaim"])
+        if "premier" in lower:
+            recs.extend(["premier-mediclaim", "new-india-floater-mediclaim"])
+        else:
+            recs.extend(["new-india-floater-mediclaim", "premier-mediclaim", "yuva-bharat-health-policy"])
     else:
-        recs.append("arogya-sanjeevani")
+        recs.extend(["yuva-bharat-health-policy", "new-india-mediclaim-policy", "arogya-sanjeevani"])
 
     # Deduplicate preserving order, max 3
     seen: list[str] = []
@@ -487,12 +521,16 @@ def run_mitram_turn(
                 "check-up",
                 "checkup",
                 "arogya",
+                "yuva",
+                "mediclaim",
+                "floater",
                 "top-up",
                 "premier",
                 "sixty",
                 "paripoorna",
                 "bonus",
                 "dental",
+                "maternity",
             )
         )
     )

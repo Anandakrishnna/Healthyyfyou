@@ -9,6 +9,7 @@ import {
 import { sendChatMessage, submitLead, trackFunnelEvent } from "../src/lib/api.ts";
 import { calculateArogyaCaps, formatInr } from "../src/lib/arogyaCalculator.ts";
 import {
+  addQuickMatchMember,
   matchPolicyForMembers,
   summarizeMembersForLead,
 } from "../src/lib/quickMatch.ts";
@@ -237,5 +238,20 @@ describe("Quick Match Optional Member Matcher", () => {
     ]);
     assert.deepEqual(summary.categories, ["Self", "Parents", "Children"]);
     assert.equal(summary.notes, "Self (34 yrs), Mother (62 yrs), Child");
+  });
+
+  it("prevents adding Self twice while allowing multiple other members", () => {
+    const initial = [{ id: "1", relation: "Self", age: null }];
+    const duplicate = addQuickMatchMember(initial, "self", 30);
+    assert.equal(duplicate.members.length, 1);
+    assert.match(duplicate.error ?? "", /once/i);
+
+    const addedChild = addQuickMatchMember(initial, "Child", 8);
+    assert.equal(addedChild.error, null);
+    assert.equal(addedChild.members.length, 2);
+
+    const addedSecondChild = addQuickMatchMember(addedChild.members, "Child", 5);
+    assert.equal(addedSecondChild.error, null);
+    assert.equal(addedSecondChild.members.length, 3);
   });
 });
