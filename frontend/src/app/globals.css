@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #13231e;
-  --muted: #3b4f48;
+  --ink: #0f2544;
+  --muted: #4b5d78;
   --paper: #ffffff;
-  --surface: #f5f9f8;
-  --accent: #d97c14;
-  --teal: #156e5c;
-  --rose: #b0462e;
-  --line: rgba(19, 35, 30, 0.14);
+  --surface: #f4f7fb;
+  --accent: #c93259;
+  --teal: #0b5cab;
+  --sky: #009fdf;
+  --rose: #b9382c;
+  --line: #dbe4f0;
 }
 
 html {
@@ -22,7 +23,7 @@ body {
   color: var(--ink);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 1.0625rem;
-  line-height: 1.65;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -31,18 +32,19 @@ h2,
 h3,
 h4,
 .font-editorial {
-  font-family: var(--font-fraunces), Georgia, serif;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
 
 @keyframes aloha-reveal {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -51,7 +53,7 @@ h4,
 }
 
 .hero-reveal {
-  animation: aloha-reveal 480ms ease-out both;
+  animation: aloha-reveal 420ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

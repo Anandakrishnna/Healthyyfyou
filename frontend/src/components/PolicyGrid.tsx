@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  CheckCircle2,
   FileText,
   FolderKanban,
   HeartPulse,
@@ -143,53 +143,32 @@ export function PolicyGrid({
   return (
     <section
       id="plans"
-      className="relative w-full scroll-mt-24 overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]"
+      className={`relative w-full scroll-mt-24 border-b border-[var(--line)] ${
+        mode === "featured" ? "bg-white" : "bg-[var(--surface)]"
+      }`}
     >
-      {/* Subtle decorative background circles */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-80 w-80 rounded-full bg-[var(--teal)]/[0.08]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -left-8 h-52 w-52 rounded-full border border-[var(--teal)]/20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-28 bottom-10 h-96 w-96 rounded-full bg-[var(--accent)]/[0.08]"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
         {/* Header Row */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-3">
+          <div className="max-w-2xl space-y-2.5">
             <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
               {mode === "featured"
-                ? "Three Primary Age Plans"
+                ? "Age-Based Plan Guide"
                 : "Step 1 · Choose an Insurance Category"}
             </p>
-            <h2 className="text-2xl font-semibold sm:text-4xl">
+            <h2 className="text-2xl font-bold text-[var(--ink)] sm:text-4xl">
               {mode === "featured"
-                ? "New India plans by age group."
+                ? "Three New India plans by age."
                 : "Browse by New India Assurance category."}
             </h2>
             <p className="text-base leading-relaxed text-[var(--muted)]">
               {mode === "featured"
-                ? "Compare the three age-based plans below, or open all 38 official PDFs and categories."
+                ? "Compare cover for ages 18–45, 45–60, and 60 & 65+ side by side."
                 : "Select any category below to reveal the policies under it, or search across all 38 plans and riders."}
             </p>
           </div>
 
-          {mode === "featured" ? (
-            <Link
-              href="/plans"
-              className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-3 text-base font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
-            >
-              <FileText className="h-5 w-5" aria-hidden="true" />
-              <span>Browse All 38 Plan PDFs</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ) : (
+          {mode === "full" && (
             <div className="relative w-full lg:w-80">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 opacity-50"
@@ -217,47 +196,53 @@ export function PolicyGrid({
           )}
         </div>
 
-        {/* FEATURED HOME MODE: 3 Uncluttered Age-Bracket Cards */}
+        {/* FEATURED HOME MODE: 3 Sleek Niva-Bupa-style Age-Bracket Cards */}
         {mode === "featured" && (
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {featuredAgePolicies.map(({ bracket, policy }) => (
               <article
                 key={policy.slug}
-                className="flex flex-col justify-between rounded-3xl border border-[var(--line)] border-t-4 border-t-[var(--teal)] bg-white p-6 shadow-xs sm:p-7"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xs transition-shadow duration-200 hover:shadow-lg"
               >
-                <div className="space-y-4">
-                  <span className="inline-block rounded-full bg-[var(--teal)]/12 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                    {bracket}
-                  </span>
+                <div>
+                  <div
+                    aria-hidden="true"
+                    className="h-1.5 w-full bg-gradient-to-r from-[var(--teal)] to-[var(--sky)]"
+                  />
+                  <div className="space-y-4 p-6 sm:p-7">
+                    <span className="inline-block rounded-full bg-[#eef5ff] px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-[var(--teal)]">
+                      {bracket}
+                    </span>
 
-                  <div>
-                    <h3 className="text-2xl font-semibold leading-snug text-[var(--ink)]">
-                      {policy.name}
-                    </h3>
-                    <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">
-                      {policy.tagline}
-                    </p>
-                  </div>
+                    <div>
+                      <h3 className="text-xl font-bold leading-snug text-[var(--ink)] sm:text-2xl">
+                        {policy.name}
+                      </h3>
+                      <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">
+                        {policy.tagline}
+                      </p>
+                    </div>
 
-                  <ul className="space-y-2 border-t border-[var(--line)] pt-3 text-sm text-[var(--ink)]">
-                    {policy.keyHighlights.slice(0, 3).map((item) => (
-                      <li key={item} className="flex items-center gap-2">
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
-                          aria-hidden="true"
-                        />
-                        <span className="font-medium">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="space-y-2.5 border-t border-[var(--line)] pt-4 text-sm text-[var(--ink)]">
+                      {policy.keyHighlights.slice(0, 3).map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--teal)]"
+                            aria-hidden="true"
+                          />
+                          <span className="font-medium">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                  <div className="rounded-xl border border-[var(--rose)]/35 bg-[var(--surface)] p-3.5 text-sm leading-relaxed">
-                    <p className="font-semibold text-[var(--rose)]">Good to know</p>
-                    <p className="mt-1 text-[var(--ink)]">{policy.keyLimitation}</p>
+                    <div className="rounded-xl border border-[var(--rose)]/25 bg-[#fff8f6] p-3.5 text-sm leading-relaxed">
+                      <p className="font-semibold text-[var(--rose)]">Good to know</p>
+                      <p className="mt-1 text-[var(--ink)]">{policy.keyLimitation}</p>
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-col gap-2.5 border-t border-[var(--line)] pt-5">
+                <div className="mt-2 flex flex-col gap-2.5 border-t border-[var(--line)] bg-[var(--surface)]/55 p-6 pt-5 sm:px-7">
                   <button
                     type="button"
                     onClick={() => onTakePlan(policy)}
@@ -270,7 +255,7 @@ export function PolicyGrid({
                       href={policy.pdfUrl ?? policy.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--teal)] bg-white px-3 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--teal)] hover:border-[var(--teal)] transition-colors"
                     >
                       <FileText className="h-4 w-4" aria-hidden="true" />
                       <span>Official PDF</span>
@@ -278,7 +263,7 @@ export function PolicyGrid({
                     <button
                       type="button"
                       onClick={() => onSelectPolicy(policy)}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
                     >
                       Key Terms
                     </button>

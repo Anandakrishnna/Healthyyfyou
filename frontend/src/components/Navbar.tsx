@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FileText, Menu, PhoneCall, X } from "lucide-react";
+import { Menu, PhoneCall, X } from "lucide-react";
 import { AlohaLogo } from "@/components/AlohaLogo";
 import type { CategoryFilter } from "@/components/PolicyGrid";
 import type { PolicySummary } from "@/types/aloha";
@@ -37,10 +37,13 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
     };
   }, []);
 
+  const navLinkClass =
+    "relative py-2 text-[15px] font-semibold text-[var(--ink)] hover:text-[var(--teal)] transition-colors";
+
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[var(--line)] bg-white/95 shadow-2xs backdrop-blur">
+    <header className="sticky top-0 z-30 w-full border-b border-[var(--line)] bg-white/95 backdrop-blur">
       <div ref={navRef}>
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8 lg:px-10">
           <Link
             href="/#home"
             aria-label="Healthyyfyou home"
@@ -52,62 +55,41 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-2.5 text-base font-medium lg:flex"
+            className="hidden items-center gap-8 lg:flex"
           >
-            <Link
-              href="/#home"
-              className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
-            >
+            <Link href="/#home" className={navLinkClass}>
               Home
             </Link>
-
+            <Link href="/#plans" className={navLinkClass}>
+              Age Plans
+            </Link>
             <Link
               href="/plans"
               onClick={() => onSelectCategory?.(null)}
-              className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
+              className={navLinkClass}
             >
-              Browse All PDFs
+              Plans &amp; PDFs
             </Link>
-
-            <Link
-              href="/#policy-guidelines"
-              className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
-            >
+            <Link href="/#policy-guidelines" className={navLinkClass}>
               Guidelines
             </Link>
-
-            <Link
-              href="/#contacts"
-              className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
-            >
-              Contacts
+            <Link href="/#contacts" className={navLinkClass}>
+              Support
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAdvisor();
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--teal)] hover:bg-[var(--surface)] transition-colors sm:px-4 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:opacity-95 transition-opacity sm:px-5"
             >
               <PhoneCall className="h-4 w-4" aria-hidden="true" />
               <span>Talk to Advisor</span>
             </button>
-
-            <Link
-              href="/plans"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onSelectCategory?.(null);
-              }}
-              className="hidden min-h-[44px] items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white hover:opacity-95 transition-opacity sm:inline-flex"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>All Plan PDFs</span>
-            </Link>
 
             <button
               type="button"
@@ -128,15 +110,22 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-[var(--line)] bg-white px-4 py-4 lg:hidden"
+            className="border-t border-[var(--line)] bg-white px-4 py-3 lg:hidden"
           >
-            <div className="mx-auto flex max-w-7xl flex-wrap gap-2.5 text-base font-medium">
+            <div className="mx-auto flex max-w-7xl flex-col divide-y divide-[var(--line)] text-base font-medium">
               <Link
                 href="/#home"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)]"
+                className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
               >
                 Home
+              </Link>
+              <Link
+                href="/#plans"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
+              >
+                Age Plans
               </Link>
               <Link
                 href="/plans"
@@ -144,23 +133,23 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
                   setMobileMenuOpen(false);
                   onSelectCategory?.(null);
                 }}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--teal)] bg-[var(--surface)] px-4 py-2 font-semibold text-[var(--teal)]"
+                className="py-3 font-semibold text-[var(--teal)]"
               >
-                Browse All PDFs
+                Plans &amp; PDFs
               </Link>
               <Link
                 href="/#policy-guidelines"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)]"
+                className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
               >
                 Guidelines
               </Link>
               <Link
                 href="/#contacts"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[var(--ink)] hover:border-[var(--teal)]"
+                className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
               >
-                Contacts
+                Support
               </Link>
             </div>
           </nav>

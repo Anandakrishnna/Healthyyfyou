@@ -72,7 +72,7 @@ export function PlansPageClient({
 
       <main className="flex-1">
         {/* Clean, Senior-Friendly Official PDF Directory */}
-        <section className="w-full border-b border-[var(--line)] bg-white">
+        <section className="w-full border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f9fbff] to-white">
           <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-2xl space-y-3">

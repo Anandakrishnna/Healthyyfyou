@@ -1,27 +1,27 @@
 const POLICY_GUIDELINES = [
   {
     step: "01",
-    title: "Check your age bracket",
+    title: "Match your age group",
     description:
-      "Confirm whether each member fits 18–45, 45–60, or 60+ entry rules before selecting.",
+      "Check whether every applicant fits 18–45, 45–60, or 60+ entry rules before applying.",
   },
   {
     step: "02",
-    title: "Read room & ICU limits",
+    title: "Review room & ICU limits",
     description:
-      "Check daily room rent caps, ICU limits, and co-pay shares—not just the cover amount.",
+      "Verify daily room rent caps, ICU limits, and mandatory co-pays alongside cover amount.",
   },
   {
     step: "03",
     title: "Confirm waiting periods",
     description:
-      "Check 30-day initial, 12–36 month specific, and pre-existing illness waiting terms.",
+      "Check 30-day initial waits, 12–36 month procedure waits, and pre-existing disease terms.",
   },
   {
     step: "04",
-    title: "Open the official PDF",
+    title: "Read the official PDF",
     description:
-      "Review the current Customer Information Sheet (CIS) and network hospital list before buying.",
+      "Open the Customer Information Sheet (CIS) and verify your local cashless hospital network.",
   },
 ];
 
@@ -29,31 +29,31 @@ export function ArogyaSnapshot() {
   return (
     <section
       id="policy-guidelines"
-      className="relative w-full scroll-mt-24 overflow-hidden border-b border-[var(--line)] bg-white"
+      className="w-full scroll-mt-24 border-b border-[var(--line)] bg-[var(--surface)]"
     >
       <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
-        <div className="max-w-2xl space-y-3">
+        <div className="max-w-2xl space-y-2.5">
           <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
-            Simple Buying Guidelines
+            Buying Checklist
           </p>
-          <h2 className="text-2xl font-semibold sm:text-4xl">
-            Four quick checks before you choose.
+          <h2 className="text-2xl font-bold text-[var(--ink)] sm:text-4xl">
+            Four clear checks before you decide.
           </h2>
           <p className="text-base text-[var(--muted)]">
-            Short, clear steps you can scan in under a minute.
+            Simple checkpoints to keep claims predictable.
           </p>
         </div>
 
-        <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {POLICY_GUIDELINES.map((item) => (
             <div
               key={item.step}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs"
+              className="rounded-2xl border border-[var(--line)] bg-white p-6 shadow-2xs"
             >
-              <span className="font-editorial inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)]/15 text-xl font-bold text-[var(--accent)]">
+              <span className="font-editorial inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--teal)]/10 text-base font-bold text-[var(--teal)]">
                 {item.step}
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-[var(--ink)]">
+              <h3 className="mt-4 text-lg font-bold text-[var(--ink)]">
                 {item.title}
               </h3>
               <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">

@@ -170,6 +170,9 @@ describe("Design System & Accessibility Floor", () => {
     const css = fs.readFileSync(cssPath, "utf-8");
 
     assert.match(css, /--paper:\s*#ffffff;/i);
+    assert.match(css, /--teal:\s*#0b5cab;/i);
+    assert.match(css, /--font-jakarta/);
+    assert.match(css, /--font-inter/);
     assert.match(css, /font-size:\s*16px;/);
     assert.match(css, /:focus-visible/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);

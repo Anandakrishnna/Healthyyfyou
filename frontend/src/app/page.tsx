@@ -12,6 +12,7 @@ import { PlanDetailsModal } from "@/components/PlanDetailsModal";
 import { PolicyAssistantSection } from "@/components/PolicyAssistantSection";
 import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
 import { ScrollButtons } from "@/components/ScrollButtons";
+import { TrustHighlights } from "@/components/TrustHighlights";
 import { trackFunnelEvent } from "@/lib/api";
 import type { ChatMessage, PolicySummary } from "@/types/aloha";
 
@@ -57,6 +58,7 @@ export default function HomePage() {
           onSelectPolicy={openPolicyDetails}
           onTakePlan={(policy, prefill) => openLeadCapture(policy, prefill)}
         />
+        <TrustHighlights />
         <PolicyGrid
           mode="featured"
           activeCategory={activeCategory}

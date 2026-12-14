@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
-  Check,
+  CheckCircle2,
   ExternalLink,
-  FileText,
   Info,
   Plus,
+  ShieldCheck,
   User,
   Users,
   X,
@@ -92,132 +91,134 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
   return (
     <section
       id="home"
-      className="relative w-full scroll-mt-24 overflow-hidden border-b border-[var(--line)] bg-white"
+      className="relative w-full scroll-mt-24 border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f7fafe] to-white"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-10 lg:py-16">
-        {/* Left column: Calm, uncluttered 60+ friendly welcome intro */}
-        <div className="hero-reveal space-y-6 lg:col-span-5">
-          <p className="inline-flex items-center rounded-full border border-[var(--teal)]/25 bg-[var(--surface)] px-4 py-1.5 text-sm font-semibold text-[var(--teal)]">
-            Healthyyfyou · New India Assurance Guide
-          </p>
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-14 lg:px-10 lg:py-16">
+        {/* Left column: Niva-Bupa-inspired calm, corporate intro */}
+        <div className="hero-reveal space-y-6 lg:col-span-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--teal)]/20 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
+            <ShieldCheck className="h-4 w-4 text-[var(--sky)]" aria-hidden="true" />
+            <span>New India Assurance · Health Plans</span>
+          </div>
 
-          <h1 className="text-3xl leading-[1.15] font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
-            Simple health cover, matched to your age.
+          <h1 className="text-3xl leading-[1.12] font-bold text-[var(--ink)] sm:text-5xl">
+            Health protection that fits your family&rsquo;s stage of life.
           </h1>
 
-          <p className="text-lg leading-relaxed text-[var(--muted)]">
-            Pick <strong>Individual</strong> or <strong>Family</strong>, enter date of
-            birth, and see the right New India Assurance plan with clear highlights,
-            official PDFs, and zero hidden catches.
+          <p className="max-w-xl text-lg leading-relaxed text-[var(--muted)]">
+            Select Individual or Family and enter date of birth to match the right New
+            India Assurance policy—with clear limits and official PDFs upfront.
           </p>
 
-          <ul className="space-y-3 pt-1 text-base text-[var(--ink)]">
-            <li className="flex items-center gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--teal)]/12 text-[var(--teal)]">
-                <Check className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>3 clear age plans: 18–45, 45–60, and 60 &amp; 65+</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--teal)]/12 text-[var(--teal)]">
-                <Check className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>Easy large print and direct official policy PDFs</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--teal)]/12 text-[var(--teal)]">
-                <Check className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>Licensed advisor callback only when you request it</span>
-            </li>
-          </ul>
+          {/* Clean architectural summary strip (no congested boxes) */}
+          <div className="grid grid-cols-3 gap-4 border-y border-[var(--line)] py-5">
+            <div>
+              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+                18–45
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
+                Yuva Bharat
+              </p>
+            </div>
+            <div className="border-l border-[var(--line)] pl-4">
+              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+                45–60
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
+                New India Mediclaim
+              </p>
+            </div>
+            <div className="border-l border-[var(--line)] pl-4">
+              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+                60 &amp; 65+
+              </p>
+              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
+                Senior Cover
+              </p>
+            </div>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/plans"
-              className="inline-flex min-h-[50px] items-center gap-2 rounded-xl bg-[var(--teal)] px-6 py-3 text-base font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
-            >
-              <FileText className="h-5 w-5" aria-hidden="true" />
-              <span>Browse All Official PDFs</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          <div className="flex flex-wrap items-center gap-4">
             <a
               href="#plans"
-              className="inline-flex min-h-[50px] items-center rounded-xl border-2 border-[var(--line)] bg-white px-5 py-3 text-base font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-5 py-2.5 text-base font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
             >
-              See the 3 Age Plans
+              <span>Compare the 3 Age Plans</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
+            <span className="text-sm font-medium text-[var(--muted)]">
+              DPDP-consented advisor callback · Zero spam
+            </span>
           </div>
         </div>
 
-        {/* Right column: Main Individual / Family + DOB Match Card */}
-        <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-3xl border border-[var(--line)] bg-white shadow-lg shadow-black/[0.04]">
-            <div
-              aria-hidden="true"
-              className="h-1.5 w-full bg-gradient-to-r from-[var(--teal)] via-[var(--accent)] to-[var(--teal)]"
-            />
+        {/* Right column: Elevated Niva-Bupa-style Match Widget */}
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl shadow-[#0f2544]/[0.06]">
+            <div className="border-b border-[var(--line)] bg-[#f8fbff] px-6 py-4 sm:px-7">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
+                Instant Age-Based Match
+              </p>
+              <h2 className="mt-0.5 text-xl font-bold text-[var(--ink)]">
+                Find your policy in two simple steps
+              </h2>
+            </div>
 
-            <div className="space-y-6 p-6 sm:p-8">
-              {/* Step 1: Individual vs Family Switch */}
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                  Step 1 · Who Needs Cover?
-                </p>
-                <div
-                  role="tablist"
-                  aria-label="Coverage type"
-                  className="mt-3 grid grid-cols-2 gap-3"
+            <div className="space-y-5 p-6 sm:p-7">
+              {/* Step 1: Individual vs Family Segmented Control */}
+              <div
+                role="tablist"
+                aria-label="Coverage type"
+                className="grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--surface)] p-1.5 border border-[var(--line)]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={coverMode === "individual"}
+                  onClick={() => setCoverMode("individual")}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-base font-semibold transition-all ${
+                    coverMode === "individual"
+                      ? "bg-[var(--teal)] text-white shadow-xs"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={coverMode === "individual"}
-                    onClick={() => setCoverMode("individual")}
-                    className={`inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-base font-semibold transition-colors ${
-                      coverMode === "individual"
-                        ? "border-[var(--teal)] bg-[var(--teal)] text-white shadow-xs"
-                        : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--teal)]"
-                    }`}
-                  >
-                    <User className="h-5 w-5" aria-hidden="true" />
-                    <span>Individual</span>
-                  </button>
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span>Individual</span>
+                </button>
 
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={coverMode === "family"}
-                    onClick={() => setCoverMode("family")}
-                    className={`inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3 text-base font-semibold transition-colors ${
-                      coverMode === "family"
-                        ? "border-[var(--teal)] bg-[var(--teal)] text-white shadow-xs"
-                        : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--teal)]"
-                    }`}
-                  >
-                    <Users className="h-5 w-5" aria-hidden="true" />
-                    <span>Family</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={coverMode === "family"}
+                  onClick={() => setCoverMode("family")}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-base font-semibold transition-all ${
+                    coverMode === "family"
+                      ? "bg-[var(--teal)] text-white shadow-xs"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span>Family</span>
+                </button>
               </div>
 
               {/* Step 2: Senior-friendly DOB Inputs */}
               {coverMode === "individual" ? (
-                <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                      Step 2 · Date of Birth
+                <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Your Date of Birth
                     </span>
                     {individualParsed.age !== null && (
-                      <span className="rounded-full bg-white px-3.5 py-1 text-sm font-semibold text-[var(--teal)] border border-[var(--teal)]/30">
-                        Calculated Age: {individualParsed.age} yrs
+                      <span className="rounded-full bg-white px-3 py-0.5 text-sm font-semibold text-[var(--teal)] border border-[var(--line)]">
+                        Age: {individualParsed.age} yrs
                       </span>
                     )}
                   </div>
 
                   <DobInputRow
                     idPrefix="individual-dob"
-                    label="Enter Day, Month & Birth Year"
+                    label="Day · Month · Year"
                     value={individualDob}
                     onChange={setIndividualDob}
                   />
@@ -231,21 +232,20 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                     </p>
                   )}
 
-                  {/* Quick DOB presets for fast one-tap testing across age brackets */}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="text-xs font-medium text-[var(--muted)]">
-                      Quick test ages:
+                      Quick test:
                     </span>
                     {[
-                      { label: "Age 30 (18–45)", dob: "1996-06-15" },
-                      { label: "Age 52 (45–60)", dob: "1974-06-15" },
-                      { label: "Age 64 (60+)", dob: "1962-06-15" },
+                      { label: "30 yrs", dob: "1996-06-15" },
+                      { label: "52 yrs", dob: "1974-06-15" },
+                      { label: "64 yrs", dob: "1962-06-15" },
                     ].map((preset) => (
                       <button
                         key={preset.label}
                         type="button"
                         onClick={() => setIndividualDob(preset.dob)}
-                        className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold text-[var(--ink)] hover:border-[var(--teal)]"
+                        className="rounded-lg border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)]"
                       >
                         {preset.label}
                       </button>
@@ -253,14 +253,10 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
+                <div className="space-y-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                      Step 2 · Add Family Members &amp; DOB
-                    </span>
-                    <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold text-[var(--ink)]">
-                      {familyMembers.length}{" "}
-                      {familyMembers.length === 1 ? "Member" : "Members"}
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                      Family Members ({familyMembers.length})
                     </span>
                   </div>
 
@@ -269,13 +265,13 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                       {familyMembers.map((member) => (
                         <li
                           key={member.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm sm:text-base"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm"
                         >
                           <div>
                             <strong className="font-semibold text-[var(--ink)]">
                               {member.relation}
                             </strong>
-                            <span className="ml-2 text-sm text-[var(--muted)]">
+                            <span className="ml-2 text-[var(--muted)]">
                               DOB {member.dob} ·{" "}
                               <strong className="text-[var(--teal)]">
                                 {member.age} yrs
@@ -286,9 +282,9 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                             type="button"
                             onClick={() => handleRemoveFamilyMember(member.id)}
                             aria-label={`Remove ${member.relation}`}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:border-[var(--rose)] hover:text-[var(--rose)]"
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)] hover:border-[var(--rose)] hover:text-[var(--rose)]"
                           >
-                            <X className="h-4 w-4" aria-hidden="true" />
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Remove</span>
                           </button>
                         </li>
@@ -296,7 +292,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                     </ul>
                   ) : (
                     <p className="rounded-xl border border-dashed border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--muted)]">
-                      No family members added yet—add at least one adult below.
+                      Add at least one adult member with DOB below.
                     </p>
                   )}
 
@@ -336,7 +332,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                       <div className="sm:col-span-8">
                         <DobInputRow
                           idPrefix="family-member-dob"
-                          label="Member Date of Birth"
+                          label="Date of Birth"
                           value={memberDob}
                           onChange={setMemberDob}
                           compact
@@ -356,7 +352,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
 
                     <button
                       type="submit"
-                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       <span>Add Family Member</span>
@@ -365,75 +361,64 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                 </div>
               )}
 
-              {/* Step 3: Clear Uncluttered Match Result */}
+              {/* Step 3: Clean Matched Plan Result */}
               <div
                 aria-live="polite"
-                className="space-y-4 rounded-2xl border border-[var(--line)] border-l-4 border-l-[var(--teal)] bg-[var(--surface)] p-5 sm:p-6"
+                className="space-y-4 rounded-xl border border-[var(--teal)]/25 bg-[#f5f9ff] p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-[var(--teal)]/12 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                    Matched · {matchResult.bracketLabel}
+                  <span className="rounded-full bg-[var(--teal)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
+                    Recommended · {matchResult.bracketLabel}
                   </span>
                   {matchedPolicy.uin && (
-                    <span className="rounded-md bg-white px-2.5 py-1 font-mono text-xs text-[var(--muted)]">
+                    <span className="font-mono text-xs text-[var(--muted)]">
                       UIN {matchedPolicy.uin}
                     </span>
                   )}
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-semibold text-[var(--ink)]">
+                  <h3 className="text-xl font-bold text-[var(--ink)] sm:text-2xl">
                     {matchedPolicy.name}
-                  </h2>
-                  <p className="mt-1.5 text-base leading-relaxed text-[var(--muted)]">
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
                     {matchResult.summary}
                   </p>
                   {matchResult.seniorAdvisory && (
-                    <p className="mt-2.5 rounded-xl border border-[var(--accent)]/40 bg-white px-4 py-2.5 text-sm leading-relaxed text-[var(--ink)]">
+                    <p className="mt-2.5 rounded-lg border border-[var(--teal)]/20 bg-white px-3.5 py-2.5 text-sm text-[var(--ink)]">
                       {matchResult.seniorAdvisory}
                     </p>
                   )}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <section className="rounded-xl border border-[var(--line)] bg-white p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                      Key Highlights
-                    </p>
-                    <ul className="mt-2.5 space-y-2 text-sm text-[var(--ink)]">
-                      {matchedPolicy.keyHighlights.slice(0, 3).map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
-                            aria-hidden="true"
-                          />
-                          <span className="font-medium">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
+                <ul className="space-y-1.5 text-sm text-[var(--ink)]">
+                  {matchedPolicy.keyHighlights.slice(0, 3).map((item) => (
+                    <li key={item} className="flex items-center gap-2">
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-[var(--teal)]"
+                        aria-hidden="true"
+                      />
+                      <span className="font-medium">{item}</span>
+                    </li>
+                  ))}
+                </ul>
 
-                  <section className="flex items-start gap-2.5 rounded-xl border border-[var(--rose)]/35 bg-white p-4 text-sm leading-relaxed">
-                    <Info
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--rose)]">
-                        Good to Know
-                      </p>
-                      <p className="mt-1 text-[var(--ink)]">
-                        {matchedPolicy.keyLimitation}
-                      </p>
-                    </div>
-                  </section>
+                <div className="flex items-start gap-2 rounded-lg border border-[var(--rose)]/25 bg-white px-3.5 py-2.5 text-sm">
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-[var(--ink)]">
+                    <strong className="text-[var(--rose)]">Watch for: </strong>
+                    {matchedPolicy.keyLimitation}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={handleRequestCallback}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-base font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-base font-semibold whitespace-nowrap text-white shadow-xs hover:opacity-95 transition-opacity"
                   >
                     <span>Request Callback</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -443,18 +428,18 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                     href={matchedPolicy.pdfUrl ?? matchedPolicy.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-4 py-2.5 text-base font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--teal)] hover:border-[var(--teal)]"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    <span>Open Official PDF</span>
+                    <span>Official PDF</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={() => onSelectPolicy(matchedPolicy)}
-                    className="inline-flex min-h-[48px] items-center rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+                    className="inline-flex min-h-[48px] items-center rounded-xl border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)]"
                   >
-                    View Key Terms
+                    Terms
                   </button>
                 </div>
               </div>
