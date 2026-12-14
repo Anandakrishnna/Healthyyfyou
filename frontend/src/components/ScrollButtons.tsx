@@ -39,7 +39,7 @@ export function ScrollButtons() {
   return (
     <div
       aria-label="Page scroll controls"
-      className="fixed right-4 bottom-20 z-40 flex flex-col gap-2 sm:right-5 sm:bottom-22"
+      className="fixed right-3 bottom-20 z-40 flex flex-col gap-2 sm:right-4 sm:bottom-22"
     >
       {canScrollUp && (
         <button

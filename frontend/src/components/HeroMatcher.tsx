@@ -3,11 +3,12 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  Award,
   CheckCircle2,
   ExternalLink,
   Info,
   Plus,
-  ShieldCheck,
+  Quote,
   User,
   Users,
   X,
@@ -93,25 +94,47 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
       id="home"
       className="relative w-full scroll-mt-24 border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f7fafe] to-white"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-14 lg:px-10 lg:py-16">
-        {/* Left column: Niva-Bupa-inspired calm, corporate intro */}
-        <div className="hero-reveal space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--teal)]/20 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
-            <ShieldCheck className="h-4 w-4 text-[var(--sky)]" aria-hidden="true" />
-            <span>New India Assurance · Health Plans</span>
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:py-11">
+        {/* Left column: Niva-Bupa-style verified achievements + psychologist reassurance */}
+        <div className="hero-reveal space-y-4 lg:col-span-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--teal)]/20 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
+            <Award className="h-4 w-4 text-[#c97a00]" aria-hidden="true" />
+            <span>New India Assurance &middot; Govt. of India Undertaking</span>
           </div>
 
-          <h1 className="text-3xl leading-[1.12] font-bold text-[var(--ink)] sm:text-5xl">
-            Health protection that fits your family&rsquo;s stage of life.
+          <h1 className="space-y-1.5">
+            <span className="block text-3xl leading-[1.08] font-extrabold tracking-tight text-[#0086cc] sm:text-[2.6rem]">
+              India&rsquo;s Largest Public-Sector Insurer
+            </span>
+            <span className="block text-xl leading-snug font-bold text-[var(--ink)] sm:text-2xl">
+              IRDAI-designated D-SII &middot; protecting families since{" "}
+              <span className="text-[#c97a00]">1919</span>
+            </span>
           </h1>
 
-          <p className="max-w-xl text-lg leading-relaxed text-[var(--muted)]">
-            Select Individual or Family and enter date of birth to match the right New
-            India Assurance policy—with clear limits and official PDFs upfront.
+          <p className="text-base font-bold text-[var(--ink)] sm:text-lg">
+            38 official New India health plans &mdash; every limit &amp; trade-off shown upfront!
           </p>
 
+          <blockquote className="rounded-xl border border-[var(--line)] border-l-4 border-l-[var(--sky)] bg-white px-4 py-3.5 shadow-sm">
+            <div className="flex items-start gap-3">
+              <Quote
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--sky)]"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-base leading-snug font-semibold text-[var(--ink)]">
+                  &ldquo;You don&rsquo;t choose health cover out of fear&mdash;you choose it so everyone you love can breathe easier.&rdquo;
+                </p>
+                <footer className="mt-1 text-xs font-medium text-[var(--muted)] sm:text-sm">
+                  Calm, plain-English guidance for ages 18 to 65+ &middot; Zero sales pressure
+                </footer>
+              </div>
+            </div>
+          </blockquote>
+
           {/* Clean architectural summary strip (no congested boxes) */}
-          <div className="grid grid-cols-3 gap-4 border-y border-[var(--line)] py-5">
+          <div className="grid grid-cols-3 gap-4 border-y border-[var(--line)] py-3.5">
             <div>
               <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
                 18–45
@@ -155,16 +178,16 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
         {/* Right column: Elevated Niva-Bupa-style Match Widget */}
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl shadow-[#0f2544]/[0.06]">
-            <div className="border-b border-[var(--line)] bg-[#f8fbff] px-6 py-4 sm:px-7">
+            <div className="border-b border-[var(--line)] bg-[#f8fbff] px-5 py-3.5 sm:px-6">
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
                 Instant Age-Based Match
               </p>
-              <h2 className="mt-0.5 text-xl font-bold text-[var(--ink)]">
+              <h2 className="mt-0.5 text-lg font-bold text-[var(--ink)] sm:text-xl">
                 Find your policy in two simple steps
               </h2>
             </div>
 
-            <div className="space-y-5 p-6 sm:p-7">
+            <div className="space-y-4 p-5 sm:p-6">
               {/* Step 1: Individual vs Family Segmented Control */}
               <div
                 role="tablist"
@@ -364,7 +387,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
               {/* Step 3: Clean Matched Plan Result */}
               <div
                 aria-live="polite"
-                className="space-y-4 rounded-xl border border-[var(--teal)]/25 bg-[#f5f9ff] p-5"
+                className="space-y-3 rounded-xl border border-[var(--teal)]/25 bg-[#f5f9ff] p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-full bg-[var(--teal)]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
