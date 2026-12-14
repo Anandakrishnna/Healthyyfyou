@@ -17,6 +17,8 @@ const FAMILY_MEMBER_OPTIONS = [
 interface LeadCaptureModalProps {
   open: boolean;
   initialPolicy: PolicySummary | null;
+  initialMemberCategories?: string[];
+  initialFamilyNotes?: string;
   sessionId?: string | null;
   onClose: () => void;
 }
@@ -24,6 +26,8 @@ interface LeadCaptureModalProps {
 export function LeadCaptureModal({
   open,
   initialPolicy,
+  initialMemberCategories,
+  initialFamilyNotes = "",
   sessionId = null,
   onClose,
 }: LeadCaptureModalProps) {
@@ -47,9 +51,15 @@ export function LeadCaptureModal({
   useEffect(() => {
     if (open) {
       setSelectedPlan(initialPolicy?.slug ?? "arogya-sanjeevani");
+      if (initialMemberCategories && initialMemberCategories.length > 0) {
+        setSelectedMembers(initialMemberCategories);
+      }
+      if (initialFamilyNotes) {
+        setFamilyNotes(initialFamilyNotes);
+      }
       setErrorMessage(null);
     }
-  }, [open, initialPolicy]);
+  }, [open, initialPolicy, initialMemberCategories, initialFamilyNotes]);
 
   useEffect(() => {
     if (!open) return;

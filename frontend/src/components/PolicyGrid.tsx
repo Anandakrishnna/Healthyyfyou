@@ -429,17 +429,19 @@ export function PolicyGrid({
                           {policy.facts.length} key term rows
                         </span>
                         <div className="flex flex-wrap items-center gap-2.5">
-                          {policy.pdfUrl && (
-                            <a
-                              href={policy.pdfUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
-                            >
-                              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{policy.pdfLabel ?? "PDF"}</span>
-                            </a>
-                          )}
+                          <a
+                            href={policy.pdfUrl ?? policy.officialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
+                          >
+                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {policy.pdfUrl
+                                ? policy.pdfLabel ?? "Official PDF"
+                                : "Official PDF & Page"}
+                            </span>
+                          </a>
                           <button
                             type="button"
                             onClick={() => onSelectPolicy(policy)}

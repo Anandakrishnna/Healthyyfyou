@@ -5,71 +5,88 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpenCheck,
-  HeartHandshake,
   Info,
+  Plus,
   Smile,
   Sun,
-  User,
   Users,
-  UserCheck,
+  X,
 } from "lucide-react";
 import { NEW_INDIA_POLICIES } from "@/data/phase1Policies";
+import {
+  matchPolicyForMembers,
+  QUICK_MEMBER_RELATIONS,
+  type QuickMatchMember,
+} from "@/lib/quickMatch";
 import type { PolicySummary } from "@/types/aloha";
 
-type CoverTarget = "self" | "family" | "parents" | "topup";
-
-interface TargetRecommendation {
-  label: string;
-  sublabel: string;
-  policySlug: string;
-  why: string;
-}
-
-const TARGET_MAP: Record<CoverTarget, TargetRecommendation> = {
-  self: {
-    label: "Just Me",
-    sublabel: "Simple solo cover",
-    policySlug: "arogya-sanjeevani",
-    why: "A great everyday starter from ₹50,000 to ₹10 lakh—covering hospital stays and 100% inpatient AYUSH with clear, predictable rules.",
-  },
-  family: {
-    label: "My Family",
-    sublabel: "Partner, kids & parents",
-    policySlug: "premier-mediclaim",
-    why: "Bigger breathing room (₹15 lakh to ₹1 crore) for up to six loved ones under one shared family cover.",
-  },
-  parents: {
-    label: "Mom & Dad (60+)",
-    sublabel: "Senior citizen peace of mind",
-    policySlug: "sixty-plus-mediclaim",
-    why: "Tailored for seniors starting at age 60+, with lifelong renewal once enrolled so cover stays with them.",
-  },
-  topup: {
-    label: "Boost Existing Cover",
-    sublabel: "Extra cover above ₹5L / ₹8L",
-    policySlug: "top-up-mediclaim",
-    why: "Already have a base plan or savings buffer? Add affordable protection above a ₹5L or ₹8L threshold.",
-  },
-};
-
-const TARGET_ICONS: Record<CoverTarget, typeof User> = {
-  self: User,
-  family: Users,
-  parents: UserCheck,
-  topup: HeartHandshake,
-};
+const QUICK_ADD_PRESETS: Array<{ label: string; relation: string; defaultAge?: number }> = [
+  { label: "+ Self", relation: "Self" },
+  { label: "+ Spouse", relation: "Spouse" },
+  { label: "+ Child", relation: "Child" },
+  { label: "+ Mother (60+)", relation: "Mother", defaultAge: 62 },
+  { label: "+ Father (60+)", relation: "Father", defaultAge: 65 },
+];
 
 interface HeroMatcherProps {
   onSelectPolicy: (policy: PolicySummary) => void;
-  onTakePlan: (policy: PolicySummary) => void;
+  onTakePlan: (policy: PolicySummary, members?: QuickMatchMember[]) => void;
 }
 
 export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
-  const [selected, setSelected] = useState<CoverTarget>("self");
-  const current = TARGET_MAP[selected];
+  const [members, setMembers] = useState<QuickMatchMember[]>([
+    { id: "member-initial-self", relation: "Self", age: null },
+  ]);
+  const [customRelation, setCustomRelation] = useState<string>("Spouse");
+  const [customAge, setCustomAge] = useState<string>("");
+  const [showCustomForm, setShowCustomForm] = useState<boolean>(true);
+  const [wantsTopUp, setWantsTopUp] = useState<boolean>(false);
+  const [formHint, setFormHint] = useState<string | null>(null);
+
+  const matchResult = matchPolicyForMembers(members, wantsTopUp);
   const matchedPolicy =
-    NEW_INDIA_POLICIES.find((p) => p.slug === current.policySlug) ??
+    NEW_INDIA_POLICIES.find((p) => p.slug === matchResult.policySlug) ??
     NEW_INDIA_POLICIES[0];
+
+  const addMember = (relation: string, age: number | null = null) => {
+    setFormHint(null);
+    if (members.length >= 8) {
+      setFormHint("Up to 8 members can be added here—mention extra members in notes.");
+      return;
+    }
+    const cleanRelation = relation.trim() || "Member";
+    setMembers((prev) => [
+      ...prev,
+      {
+        id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        relation: cleanRelation,
+        age,
+      },
+    ]);
+  };
+
+  const handleManualAdd = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormHint(null);
+
+    let parsedAge: number | null = null;
+    if (customAge.trim() !== "") {
+      const numeric = Number.parseInt(customAge, 10);
+      if (!Number.isFinite(numeric) || numeric < 0 || numeric > 110) {
+        setFormHint("Please enter a valid age (0–110) or leave age blank.");
+        return;
+      }
+      parsedAge = numeric;
+    }
+
+    addMember(customRelation, parsedAge);
+    setCustomAge("");
+  };
+
+  const removeMember = (id: string) => {
+    setFormHint(null);
+    setMembers((prev) => prev.filter((item) => item.id !== id));
+  };
 
   return (
     <section
@@ -162,7 +179,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
           </div>
         </div>
 
-        {/* Right column: Crisp white Quick Policy Finder card */}
+        {/* Right column: Interactive Optional Member Builder & Quick Policy Matcher */}
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-3xl border border-[var(--line)] bg-white shadow-lg shadow-black/[0.04]">
             <div
@@ -171,66 +188,179 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
             />
 
             <div className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
                 <div>
                   <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
-                    Quick Match
+                    Quick Match · Optional Member Builder
                   </p>
                   <h2 className="mt-1 text-2xl font-semibold">
-                    Who are we protecting today?
+                    Build your cover list
                   </h2>
                 </div>
-                <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-medium opacity-80">
-                  38 Plans &amp; Riders
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold">
+                  <Users className="h-3.5 w-3.5 text-[var(--teal)]" aria-hidden="true" />
+                  <span>
+                    {members.length} {members.length === 1 ? "Member" : "Members"}
+                  </span>
                 </span>
               </div>
 
-              <div
-                className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2"
-                role="radiogroup"
-                aria-label="Who needs health cover"
-              >
-                {(Object.keys(TARGET_MAP) as CoverTarget[]).map((key) => {
-                  const item = TARGET_MAP[key];
-                  const Icon = TARGET_ICONS[key];
-                  const active = selected === key;
-                  return (
+              {/* Current selected members */}
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-medium opacity-75">
+                    Optionally tap to add or remove members below:
+                  </p>
+                  {members.length > 0 && (
                     <button
-                      key={key}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setSelected(key)}
-                      className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-150 ${
-                        active
-                          ? "border-[var(--teal)] bg-[var(--surface)] ring-1 ring-[var(--teal)] shadow-xs"
-                          : "border-[var(--line)] bg-white hover:-translate-y-0.5 hover:border-[var(--teal)]/50"
-                      }`}
+                      onClick={() => setMembers([])}
+                      className="text-xs font-semibold text-[var(--rose)] hover:underline"
                     >
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          active
-                            ? "bg-[var(--teal)] text-white"
-                            : "bg-[var(--surface)] text-[var(--ink)]/75"
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span>
-                        <span className="block text-sm font-semibold">{item.label}</span>
-                        <span className="mt-0.5 block text-xs opacity-70">
-                          {item.sublabel}
-                        </span>
-                      </span>
+                      Clear all
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+
+                {members.length > 0 ? (
+                  <div className="mt-2.5 flex flex-wrap gap-2" aria-live="polite">
+                    {members.map((member) => (
+                      <span
+                        key={member.id}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--teal)]/40 bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--ink)]"
+                      >
+                        <span>
+                          {member.relation}
+                          {typeof member.age === "number" ? ` (${member.age} yrs)` : ""}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeMember(member.id)}
+                          aria-label={`Remove ${member.relation}`}
+                          className="rounded-full p-0.5 text-[var(--ink)]/65 hover:bg-white hover:text-[var(--rose)]"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-xs opacity-75">
+                    No members listed yet—optional! Add members below or pick a starter
+                    plan right away.
+                  </p>
+                )}
+
+                {/* Quick preset adders */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {QUICK_ADD_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        addMember(preset.relation, preset.defaultAge ?? null)
+                      }
+                      className="rounded-full border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-medium hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    aria-expanded={showCustomForm}
+                    onClick={() => setShowCustomForm((prev) => !prev)}
+                    className="rounded-full border border-[var(--teal)]/35 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--teal)] hover:border-[var(--teal)]"
+                  >
+                    {showCustomForm ? "Hide custom add" : "+ Custom age"}
+                  </button>
+                </div>
+
+                {/* Manual custom member input form */}
+                {showCustomForm && (
+                  <form
+                    onSubmit={handleManualAdd}
+                    className="mt-3 grid grid-cols-1 gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 sm:grid-cols-12"
+                  >
+                    <div className="sm:col-span-5">
+                      <label htmlFor="qm-member-relation" className="sr-only">
+                        Member relation
+                      </label>
+                      <select
+                        id="qm-member-relation"
+                        name="member_relation"
+                        value={customRelation}
+                        onChange={(event) => setCustomRelation(event.target.value)}
+                        className="w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs font-medium focus:border-[var(--teal)] focus:outline-none"
+                      >
+                        {QUICK_MEMBER_RELATIONS.map((rel) => (
+                          <option key={rel} value={rel}>
+                            {rel}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label htmlFor="qm-member-age" className="sr-only">
+                        Member age (optional)
+                      </label>
+                      <input
+                        id="qm-member-age"
+                        name="member_age"
+                        type="number"
+                        min={0}
+                        max={110}
+                        value={customAge}
+                        onChange={(event) => setCustomAge(event.target.value)}
+                        placeholder="Age (optional)"
+                        className="w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-xs focus:border-[var(--teal)] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-3">
+                      <button
+                        type="submit"
+                        className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[var(--teal)] px-3 py-2 text-xs font-semibold text-white hover:opacity-95"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {formHint && (
+                  <p role="alert" className="mt-2 text-xs font-medium text-[var(--rose)]">
+                    {formHint}
+                  </p>
+                )}
+
+                {/* Optional Top-Up toggle */}
+                <label
+                  htmlFor="qm-topup-toggle"
+                  className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--line)] bg-white px-3.5 py-2 text-xs font-medium hover:border-[var(--teal)]/60"
+                >
+                  <input
+                    id="qm-topup-toggle"
+                    name="wants_topup"
+                    type="checkbox"
+                    checked={wantsTopUp}
+                    onChange={(event) => setWantsTopUp(event.target.checked)}
+                    className="h-4 w-4 shrink-0 accent-[var(--teal)]"
+                  />
+                  <span>
+                    I already have a base plan—show{" "}
+                    <strong className="text-[var(--teal)]">Top-Up</strong> options
+                    instead
+                  </span>
+                </label>
               </div>
 
-              <div className="mt-6 space-y-4 rounded-2xl border border-[var(--line)] border-l-4 border-l-[var(--teal)] bg-[var(--surface)] p-5">
+              {/* Matched Recommendation */}
+              <div className="mt-5 space-y-4 rounded-2xl border border-[var(--line)] border-l-4 border-l-[var(--teal)] bg-[var(--surface)] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-                    Great place to start
+                    Suggested starting match
                   </span>
                   {matchedPolicy.uin && (
                     <span className="rounded-md bg-white px-2.5 py-0.5 font-mono text-xs opacity-75">
@@ -242,8 +372,13 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                 <div>
                   <h3 className="text-xl font-semibold">{matchedPolicy.name}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed opacity-85">
-                    {current.why}
+                    {matchResult.why}
                   </p>
+                  {matchResult.seniorSplitTip && (
+                    <p className="mt-2 rounded-lg border border-[var(--accent)]/35 bg-white px-3 py-2 text-xs leading-relaxed">
+                      {matchResult.seniorSplitTip}
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -285,11 +420,11 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => onTakePlan(matchedPolicy)}
+                    onClick={() => onTakePlan(matchedPolicy, members)}
                     className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
                   >
                     <span>Take This Plan</span>

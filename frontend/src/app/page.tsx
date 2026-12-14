@@ -13,6 +13,10 @@ import { PolicyAssistantSection } from "@/components/PolicyAssistantSection";
 import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
 import { ScrollButtons } from "@/components/ScrollButtons";
 import { trackFunnelEvent } from "@/lib/api";
+import {
+  summarizeMembersForLead,
+  type QuickMatchMember,
+} from "@/lib/quickMatch";
 import type { ChatMessage, PolicySummary } from "@/types/aloha";
 
 export default function HomePage() {
@@ -20,6 +24,8 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(null);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
+  const [leadMemberCategories, setLeadMemberCategories] = useState<string[]>();
+  const [leadFamilyNotes, setLeadFamilyNotes] = useState<string>("");
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     INITIAL_MITRAM_MESSAGE,
@@ -32,8 +38,19 @@ export default function HomePage() {
     });
   };
 
-  const openLeadCapture = (policy: PolicySummary | null = null) => {
+  const openLeadCapture = (
+    policy: PolicySummary | null = null,
+    members?: QuickMatchMember[]
+  ) => {
     setLeadPolicy(policy);
+    if (members && members.length > 0) {
+      const summary = summarizeMembersForLead(members);
+      setLeadMemberCategories(summary.categories);
+      setLeadFamilyNotes(summary.notes);
+    } else {
+      setLeadMemberCategories(undefined);
+      setLeadFamilyNotes("");
+    }
     setLeadModalOpen(true);
     void trackFunnelEvent("take_plan_clicked", chatSessionId, {
       product_slug: policy?.slug ?? "advisor_general",
@@ -50,7 +67,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroMatcher
           onSelectPolicy={openPolicyDetails}
-          onTakePlan={(policy) => openLeadCapture(policy)}
+          onTakePlan={(policy, members) => openLeadCapture(policy, members)}
         />
         <PolicyGrid
           mode="featured"
@@ -78,6 +95,8 @@ export default function HomePage() {
       <LeadCaptureModal
         open={leadModalOpen}
         initialPolicy={leadPolicy}
+        initialMemberCategories={leadMemberCategories}
+        initialFamilyNotes={leadFamilyNotes}
         sessionId={chatSessionId}
         onClose={() => setLeadModalOpen(false)}
       />

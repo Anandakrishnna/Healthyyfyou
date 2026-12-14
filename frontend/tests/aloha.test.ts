@@ -8,6 +8,10 @@ import {
 } from "../src/data/phase1Policies.ts";
 import { sendChatMessage, submitLead, trackFunnelEvent } from "../src/lib/api.ts";
 import { calculateArogyaCaps, formatInr } from "../src/lib/arogyaCalculator.ts";
+import {
+  matchPolicyForMembers,
+  summarizeMembersForLead,
+} from "../src/lib/quickMatch.ts";
 
 describe("New India Assurance Catalog Integrity", () => {
   it("contains all 38 policies and riders across 6 categories", () => {
@@ -42,6 +46,8 @@ describe("New India Assurance Catalog Integrity", () => {
     for (const policy of NEW_INDIA_POLICIES) {
       assert.ok(policy.keyHighlights.length >= 3, `${policy.slug} missing highlights`);
       assert.ok(policy.keyLimitation.length > 20, `${policy.slug} missing limitation`);
+      const docUrl = policy.pdfUrl ?? policy.officialUrl;
+      assert.ok(docUrl.startsWith("https://www.newindia.co.in/"), `${policy.slug} bad NIA doc URL`);
       assert.ok(policy.officialUrl.startsWith("https://"), `${policy.slug} bad URL`);
       assert.ok(policy.facts.length >= 2, `${policy.slug} missing facts`);
     }
@@ -183,5 +189,53 @@ describe("Arogya Sanjeevani Sub-Limit Calculator", () => {
     assert.equal(tenLakh.icuCapPerDay, 10_000);
     assert.equal(tenLakh.cataractCap, 40_000);
     assert.equal(tenLakh.medicalCheckRequiredBySumInsured, true);
+  });
+});
+
+describe("Quick Match Optional Member Matcher", () => {
+  it("matches solo, senior 60+, multi-member family, empty list, and top-up", () => {
+    assert.equal(matchPolicyForMembers([], false).policySlug, "arogya-sanjeevani");
+    assert.equal(
+      matchPolicyForMembers([{ id: "1", relation: "Self", age: 30 }], false)
+        .policySlug,
+      "arogya-sanjeevani"
+    );
+    assert.equal(
+      matchPolicyForMembers(
+        [
+          { id: "1", relation: "Mother", age: 63 },
+          { id: "2", relation: "Father", age: 67 },
+        ],
+        false
+      ).policySlug,
+      "sixty-plus-mediclaim"
+    );
+
+    const familyMatch = matchPolicyForMembers(
+      [
+        { id: "1", relation: "Self", age: 35 },
+        { id: "2", relation: "Spouse", age: 33 },
+        { id: "3", relation: "Mother", age: 62 },
+      ],
+      false
+    );
+    assert.equal(familyMatch.policySlug, "premier-mediclaim");
+    assert.ok(familyMatch.seniorSplitTip);
+
+    assert.equal(
+      matchPolicyForMembers([{ id: "1", relation: "Self", age: 35 }], true)
+        .policySlug,
+      "top-up-mediclaim"
+    );
+  });
+
+  it("summarizes optional members for LeadCaptureModal prefill", () => {
+    const summary = summarizeMembersForLead([
+      { id: "1", relation: "Self", age: 34 },
+      { id: "2", relation: "Mother", age: 62 },
+      { id: "3", relation: "Child" },
+    ]);
+    assert.deepEqual(summary.categories, ["Self", "Parents", "Children"]);
+    assert.equal(summary.notes, "Self (34 yrs), Mother (62 yrs), Child");
   });
 });
