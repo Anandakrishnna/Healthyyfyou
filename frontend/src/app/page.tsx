@@ -5,13 +5,15 @@ import { ArogyaSnapshot } from "@/components/ArogyaSnapshot";
 import { Footer } from "@/components/Footer";
 import { HeroMatcher } from "@/components/HeroMatcher";
 import { LeadCaptureModal } from "@/components/LeadCaptureModal";
+import { INITIAL_MITRAM_MESSAGE } from "@/components/MitramConversation";
+import { MitramRobotWidget } from "@/components/MitramRobotWidget";
 import { Navbar } from "@/components/Navbar";
 import { PlanDetailsModal } from "@/components/PlanDetailsModal";
 import { PolicyAssistantSection } from "@/components/PolicyAssistantSection";
 import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
 import { ScrollButtons } from "@/components/ScrollButtons";
 import { trackFunnelEvent } from "@/lib/api";
-import type { PolicySummary } from "@/types/aloha";
+import type { ChatMessage, PolicySummary } from "@/types/aloha";
 
 export default function HomePage() {
   const [selectedPolicy, setSelectedPolicy] = useState<PolicySummary | null>(null);
@@ -19,6 +21,9 @@ export default function HomePage() {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    INITIAL_MITRAM_MESSAGE,
+  ]);
 
   const openPolicyDetails = (policy: PolicySummary) => {
     setSelectedPolicy(policy);
@@ -58,6 +63,8 @@ export default function HomePage() {
         <PolicyAssistantSection
           sessionId={chatSessionId}
           onSessionIdChange={setChatSessionId}
+          messages={chatMessages}
+          onMessagesChange={setChatMessages}
           onSelectPolicy={openPolicyDetails}
           onTakePlan={(policy) => openLeadCapture(policy)}
         />
@@ -75,6 +82,14 @@ export default function HomePage() {
         onClose={() => setLeadModalOpen(false)}
       />
       <ScrollButtons />
+      <MitramRobotWidget
+        sessionId={chatSessionId}
+        onSessionIdChange={setChatSessionId}
+        messages={chatMessages}
+        onMessagesChange={setChatMessages}
+        onSelectPolicy={openPolicyDetails}
+        onTakePlan={(policy) => openLeadCapture(policy)}
+      />
     </div>
   );
 }

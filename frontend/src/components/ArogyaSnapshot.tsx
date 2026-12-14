@@ -1,3 +1,4 @@
+import { ArogyaLimitsCalculator } from "@/components/ArogyaLimitsCalculator";
 import { NEW_INDIA_POLICIES } from "@/data/phase1Policies";
 
 const POLICY_GUIDELINES = [
@@ -78,6 +79,10 @@ export function ArogyaSnapshot() {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div className="lg:col-span-12">
+            <ArogyaLimitsCalculator />
           </div>
         </div>
       </section>

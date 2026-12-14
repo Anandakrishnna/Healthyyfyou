@@ -246,28 +246,42 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {matchedPolicy.keyHighlights.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => onSelectPolicy(matchedPolicy)}
-                      className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold hover:border-[var(--teal)] transition-colors"
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <section className="rounded-xl border border-[var(--line)] bg-white p-3.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--teal)]">
+                      What you get
+                    </p>
+                    <ul className="mt-2 space-y-1.5 text-xs">
+                      {matchedPolicy.keyHighlights.map((item) => (
+                        <li key={item}>
+                          <button
+                            type="button"
+                            onClick={() => onSelectPolicy(matchedPolicy)}
+                            className="inline-flex items-center gap-1.5 text-left font-medium hover:text-[var(--teal)] hover:underline"
+                          >
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
 
-                <div className="flex items-start gap-2.5 rounded-xl border border-[var(--rose)]/35 bg-white p-3.5 text-xs leading-relaxed">
-                  <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]"
-                    aria-hidden="true"
-                  />
-                  <p>
-                    <strong className="text-[var(--rose)]">Good to know: </strong>
-                    {matchedPolicy.keyLimitation}
-                  </p>
+                  <section className="flex items-start gap-2 rounded-xl border border-[var(--rose)]/35 bg-[var(--rose)]/[0.04] p-3.5 text-xs leading-relaxed">
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--rose)]">
+                        What to watch for
+                      </p>
+                      <p className="mt-1 opacity-90">{matchedPolicy.keyLimitation}</p>
+                    </div>
+                  </section>
                 </div>
               </div>
 

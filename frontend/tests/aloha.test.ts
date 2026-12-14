@@ -7,6 +7,7 @@ import {
   NEW_INDIA_POLICIES,
 } from "../src/data/phase1Policies.ts";
 import { sendChatMessage, submitLead, trackFunnelEvent } from "../src/lib/api.ts";
+import { calculateArogyaCaps, formatInr } from "../src/lib/arogyaCalculator.ts";
 
 describe("New India Assurance Catalog Integrity", () => {
   it("contains all 38 policies and riders across 6 categories", () => {
@@ -159,5 +160,28 @@ describe("Design System & Accessibility Floor", () => {
     assert.match(css, /font-size:\s*16px;/);
     assert.match(css, /:focus-visible/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  });
+});
+
+describe("Arogya Sanjeevani Sub-Limit Calculator", () => {
+  it("computes room rent, ICU, cataract ceilings, and medical check threshold", () => {
+    const twoLakh = calculateArogyaCaps(200_000);
+    assert.equal(twoLakh.roomRentCapPerDay, 4_000);
+    assert.equal(twoLakh.icuCapPerDay, 10_000);
+    assert.equal(twoLakh.cataractCap, 40_000);
+    assert.equal(twoLakh.mandatoryCopayPercent, 5);
+    assert.equal(twoLakh.medicalCheckRequiredBySumInsured, false);
+    assert.equal(formatInr(twoLakh.sumInsured), "₹2,00,000");
+
+    const oneLakh = calculateArogyaCaps(100_000);
+    assert.equal(oneLakh.roomRentCapPerDay, 2_000);
+    assert.equal(oneLakh.icuCapPerDay, 5_000);
+    assert.equal(oneLakh.cataractCap, 25_000);
+
+    const tenLakh = calculateArogyaCaps(1_000_000);
+    assert.equal(tenLakh.roomRentCapPerDay, 5_000);
+    assert.equal(tenLakh.icuCapPerDay, 10_000);
+    assert.equal(tenLakh.cataractCap, 40_000);
+    assert.equal(tenLakh.medicalCheckRequiredBySumInsured, true);
   });
 });

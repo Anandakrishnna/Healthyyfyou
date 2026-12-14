@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowDown, Download, ExternalLink, FileText, FolderOpen } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { LeadCaptureModal } from "@/components/LeadCaptureModal";
+import { MitramRobotWidget } from "@/components/MitramRobotWidget";
 import { Navbar } from "@/components/Navbar";
 import { PlanDetailsModal } from "@/components/PlanDetailsModal";
 import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
@@ -26,6 +27,7 @@ export function PlansPageClient({
     useState<CategoryFilter>(initialCategory);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
+  const [chatSessionId, setChatSessionId] = useState<string | null>(null);
 
   const officialLinkedPdfs = NEW_INDIA_POLICIES.filter((p) => p.pdfUrl);
 
@@ -217,9 +219,16 @@ export function PlansPageClient({
       <LeadCaptureModal
         open={leadModalOpen}
         initialPolicy={leadPolicy}
+        sessionId={chatSessionId}
         onClose={() => setLeadModalOpen(false)}
       />
       <ScrollButtons />
+      <MitramRobotWidget
+        sessionId={chatSessionId}
+        onSessionIdChange={setChatSessionId}
+        onSelectPolicy={openPolicyDetails}
+        onTakePlan={(policy) => openLeadCapture(policy)}
+      />
     </div>
   );
 }
