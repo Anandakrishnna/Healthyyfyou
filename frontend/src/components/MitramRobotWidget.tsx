@@ -103,7 +103,7 @@ export function MitramRobotWidget({
         <aside
           role="dialog"
           aria-label="Mitram policy assistant chat"
-          className="fixed right-4 bottom-20 z-50 w-[calc(100vw-2rem)] max-w-[24rem] overflow-hidden rounded-2xl border border-[var(--teal)]/40 bg-white shadow-2xl sm:right-5 sm:bottom-22"
+          className="fixed right-4 bottom-20 z-50 w-[calc(100vw-2rem)] max-w-[25rem] overflow-hidden rounded-2xl border border-[var(--teal)]/40 bg-white shadow-2xl sm:right-5 sm:bottom-22"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--teal)] px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
@@ -111,8 +111,8 @@ export function MitramRobotWidget({
                 <TinyRobotIcon size={26} />
               </span>
               <div>
-                <p className="text-sm font-semibold leading-tight">Mitram</p>
-                <p className="text-[11px] opacity-85">
+                <p className="text-base font-semibold leading-tight">Mitram</p>
+                <p className="text-xs opacity-90">
                   New India Policy Assistant
                 </p>
               </div>

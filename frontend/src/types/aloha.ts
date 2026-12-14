@@ -49,7 +49,8 @@ export interface LocalPdfDoc {
 export interface LeadCapturePayload {
   name: string;
   phone: string;
-  age: number;
+  age?: number;
+  dob?: string;
   city: string;
   product_interest: string;
   family_details?: string;

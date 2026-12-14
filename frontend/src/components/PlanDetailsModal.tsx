@@ -74,36 +74,41 @@ export function PlanDetailsModal({
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${badge.badgeClass}`}
               >
-                #{policy.id} · {badge.label}
+                {badge.label}
               </span>
               {policy.uin && (
-                <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs opacity-80">
+                <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--muted)]">
                   UIN: {policy.uin}
                 </span>
               )}
             </div>
-            <h2 id="plan-modal-title" className="text-2xl font-semibold sm:text-3xl">
+            <h2
+              id="plan-modal-title"
+              className="text-2xl font-semibold text-[var(--ink)] sm:text-3xl"
+            >
               {policy.name}
             </h2>
-            <p className="text-sm opacity-85 sm:text-base">{policy.tagline}</p>
+            <p className="text-base leading-relaxed text-[var(--muted)]">
+              {policy.tagline}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close plan key terms modal"
-            className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2 hover:border-[var(--teal)] transition-colors"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 hover:border-[var(--teal)] transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Key highlight tags */}
+        {/* Key highlights */}
         <div className="mt-5 flex flex-wrap gap-2">
-          {policy.keyHighlights.map((keyItem) => (
+          {policy.keyHighlights.slice(0, 3).map((keyItem) => (
             <span
               key={keyItem}
-              className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold"
+              className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-semibold text-[var(--ink)]"
             >
               {keyItem}
             </span>
@@ -111,32 +116,38 @@ export function PlanDetailsModal({
         </div>
 
         {/* Good to know callout */}
-        <div className="mt-6 rounded-xl border border-[var(--rose)]/45 bg-[var(--surface)] p-4 sm:p-5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--rose)]">
-            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="mt-6 rounded-xl border border-[var(--rose)]/45 bg-[var(--surface)] p-5">
+          <div className="flex items-center gap-2 text-base font-semibold text-[var(--rose)]">
+            <Info className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>Good to Know &amp; Key Tradeoffs</span>
           </div>
-          <p className="mt-1.5 text-sm leading-relaxed opacity-90">
+          <p className="mt-2 text-base leading-relaxed text-[var(--ink)]">
             {policy.keyLimitation}
           </p>
         </div>
 
-        {/* Verified Fact Table */}
+        {/* Verified Fact Table — large 60+ readable rows */}
         <div className="mt-6 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full border-collapse text-left text-base">
             <thead className="border-b border-[var(--line)] bg-[var(--paper)]">
               <tr>
-                <th className="px-5 py-3.5 font-semibold">Key Term</th>
-                <th className="px-5 py-3.5 font-semibold">Verified Policy Detail</th>
+                <th className="px-5 py-4 font-semibold text-[var(--ink)]">
+                  Key Term
+                </th>
+                <th className="px-5 py-4 font-semibold text-[var(--ink)]">
+                  Verified Policy Detail
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
               {policy.facts.map((row) => (
                 <tr key={row.attribute}>
-                  <td className="w-2/5 px-5 py-3.5 align-top font-medium">
+                  <td className="w-2/5 px-5 py-4 align-top font-semibold text-[var(--ink)]">
                     {row.attribute}
                   </td>
-                  <td className="px-5 py-3.5 opacity-85">{row.detail}</td>
+                  <td className="px-5 py-4 leading-relaxed text-[var(--muted)]">
+                    {row.detail}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -144,30 +155,23 @@ export function PlanDetailsModal({
         </div>
 
         <div className="mt-6 flex flex-col justify-between gap-4 border-t border-[var(--line)] pt-5 sm:flex-row sm:items-center">
-          <p className="text-xs opacity-75">
-            Source: New India Assurance public product terms. Final claims are governed by
-            the official Policy Schedule, Customer Information Sheet (CIS), and wording.
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            Source: New India Assurance public product terms. Final claims follow the
+            Policy Schedule and CIS.
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            {policy.pdfUrl && (
-              <a
-                href={policy.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
-              >
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>{policy.pdfLabel ?? "Open PDF"}</span>
-              </a>
-            )}
             <a
-              href={policy.officialUrl}
+              href={policy.pdfUrl ?? policy.officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--teal)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--surface)] transition-colors"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-4 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
             >
-              <span>Official NIA Page</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              {policy.pdfUrl ? (
+                <FileText className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{policy.pdfUrl ? "Open Direct PDF" : "Open Official PDF"}</span>
             </a>
             <button
               type="button"
@@ -175,10 +179,10 @@ export function PlanDetailsModal({
                 onClose();
                 onTakePlan(policy);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Take This Plan</span>
+              <span>Request Callback</span>
             </button>
           </div>
         </div>

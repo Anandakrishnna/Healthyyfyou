@@ -17,6 +17,8 @@ const FAMILY_MEMBER_OPTIONS = [
 interface LeadCaptureModalProps {
   open: boolean;
   initialPolicy: PolicySummary | null;
+  initialAge?: number | null;
+  initialDob?: string;
   initialMemberCategories?: string[];
   initialFamilyNotes?: string;
   sessionId?: string | null;
@@ -26,6 +28,8 @@ interface LeadCaptureModalProps {
 export function LeadCaptureModal({
   open,
   initialPolicy,
+  initialAge = null,
+  initialDob = "",
   initialMemberCategories,
   initialFamilyNotes = "",
   sessionId = null,
@@ -51,6 +55,9 @@ export function LeadCaptureModal({
   useEffect(() => {
     if (open) {
       setSelectedPlan(initialPolicy?.slug ?? "arogya-sanjeevani");
+      if (typeof initialAge === "number" && initialAge >= 18 && initialAge <= 110) {
+        setAge(String(initialAge));
+      }
       if (initialMemberCategories && initialMemberCategories.length > 0) {
         setSelectedMembers(initialMemberCategories);
       }
@@ -59,7 +66,7 @@ export function LeadCaptureModal({
       }
       setErrorMessage(null);
     }
-  }, [open, initialPolicy, initialMemberCategories, initialFamilyNotes]);
+  }, [open, initialPolicy, initialAge, initialMemberCategories, initialFamilyNotes]);
 
   useEffect(() => {
     if (!open) return;
@@ -98,7 +105,7 @@ export function LeadCaptureModal({
     if (familyNotes.trim()) {
       parts.push(`Notes: ${familyNotes.trim()}`);
     }
-    return parts.join(" | ").slice(0, 300);
+    return parts.join(" | ").slice(0, 600);
   };
 
   const selectedPlanObj = NEW_INDIA_POLICIES.find((p) => p.slug === selectedPlan);
@@ -137,6 +144,7 @@ export function LeadCaptureModal({
         name: name.trim(),
         phone: phone.trim(),
         age: parsedAge,
+        ...(initialDob ? { dob: initialDob } : {}),
         city: city.trim(),
         product_interest: selectedPlan,
         family_details: buildFamilyDetailsString(),
@@ -271,23 +279,44 @@ export function LeadCaptureModal({
             <div>
               <label
                 htmlFor="lead-plan"
-                className="block text-xs font-semibold uppercase tracking-wide opacity-75"
+                className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
               >
                 Plan of Interest
               </label>
               <select
                 id="lead-plan"
+                name="product_interest"
                 value={selectedPlan}
                 onChange={(event) => setSelectedPlan(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm font-medium focus:border-[var(--teal)] focus:outline-none"
+                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-base font-medium text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
               >
-                {NEW_INDIA_POLICIES.filter((p) => p.category === "retail").map(
-                  (policy) => (
-                    <option key={policy.slug} value={policy.slug}>
-                      {policy.name}
-                    </option>
-                  )
-                )}
+                <optgroup label="Retail Policies">
+                  {NEW_INDIA_POLICIES.filter((p) => p.category === "retail").map(
+                    (policy) => (
+                      <option key={policy.slug} value={policy.slug}>
+                        {policy.name}
+                      </option>
+                    )
+                  )}
+                </optgroup>
+                <optgroup label="Group, Bank & Scheme Policies">
+                  {NEW_INDIA_POLICIES.filter((p) => p.category === "group").map(
+                    (policy) => (
+                      <option key={policy.slug} value={policy.slug}>
+                        {policy.name}
+                      </option>
+                    )
+                  )}
+                </optgroup>
+                <optgroup label="Optional Riders & Add-ons">
+                  {NEW_INDIA_POLICIES.filter((p) => p.category === "rider").map(
+                    (policy) => (
+                      <option key={policy.slug} value={policy.slug}>
+                        {policy.name}
+                      </option>
+                    )
+                  )}
+                </optgroup>
               </select>
             </div>
 
@@ -295,36 +324,38 @@ export function LeadCaptureModal({
               <div>
                 <label
                   htmlFor="lead-name"
-                  className="block text-xs font-semibold uppercase tracking-wide opacity-75"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
                 >
                   Full Name *
                 </label>
                 <input
                   id="lead-name"
+                  name="name"
                   type="text"
                   required
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder="e.g. Anitha Nair"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm focus:border-[var(--teal)] focus:outline-none"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="lead-phone"
-                  className="block text-xs font-semibold uppercase tracking-wide opacity-75"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
                 >
                   Mobile Number *
                 </label>
                 <input
                   id="lead-phone"
+                  name="phone"
                   type="tel"
                   required
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   placeholder="10-digit number (e.g. 9876543210)"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm focus:border-[var(--teal)] focus:outline-none"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
                 />
               </div>
             </div>
@@ -333,12 +364,13 @@ export function LeadCaptureModal({
               <div>
                 <label
                   htmlFor="lead-age"
-                  className="block text-xs font-semibold uppercase tracking-wide opacity-75"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
                 >
                   Your Age *
                 </label>
                 <input
                   id="lead-age"
+                  name="age"
                   type="number"
                   min={18}
                   max={110}
@@ -346,25 +378,26 @@ export function LeadCaptureModal({
                   value={age}
                   onChange={(event) => setAge(event.target.value)}
                   placeholder="e.g. 38"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm focus:border-[var(--teal)] focus:outline-none"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="lead-city"
-                  className="block text-xs font-semibold uppercase tracking-wide opacity-75"
+                  className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
                 >
                   City *
                 </label>
                 <input
                   id="lead-city"
+                  name="city"
                   type="text"
                   required
                   value={city}
                   onChange={(event) => setCity(event.target.value)}
                   placeholder="e.g. Kochi"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm focus:border-[var(--teal)] focus:outline-none"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[var(--line)] bg-white px-3.5 py-2.5 text-base text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
                 />
               </div>
             </div>
@@ -385,10 +418,10 @@ export function LeadCaptureModal({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleMember(member)}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`min-h-[38px] rounded-full border px-3.5 py-1 text-sm font-semibold transition-colors ${
                         active
                           ? "border-[var(--teal)] bg-[var(--teal)] text-white"
-                          : "border-[var(--line)] bg-white hover:border-[var(--teal)]"
+                          : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--teal)]"
                       }`}
                     >
                       {member}
@@ -399,30 +432,34 @@ export function LeadCaptureModal({
 
               <label
                 htmlFor="lead-family-notes"
-                className="mt-3 block text-xs font-medium opacity-75"
+                className="mt-3 block text-sm font-medium text-[var(--muted)]"
               >
-                Family names / ages (optional)
+                Family names / DOBs / ages (optional)
               </label>
               <input
                 id="lead-family-notes"
+                name="family_details"
                 type="text"
-                maxLength={200}
+                maxLength={500}
                 value={familyNotes}
                 onChange={(event) => setFamilyNotes(event.target.value)}
-                placeholder="e.g. Spouse (36), Father (64), Mother (60)"
-                className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-xs focus:border-[var(--teal)] focus:outline-none"
+                placeholder="e.g. Self (36), Father (64), Mother (60)"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
               />
             </div>
 
             {/* Explicit DPDP consent */}
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 text-xs leading-relaxed">
+            <label
+              htmlFor="lead-dpdp-consent"
+              className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm leading-relaxed text-[var(--ink)]"
+            >
               <input
                 id="lead-dpdp-consent"
                 name="dpdp_consent"
                 type="checkbox"
                 checked={dpdpConsent}
                 onChange={(event) => setDpdpConsent(event.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--teal)]"
+                className="mt-1 h-5 w-5 shrink-0 accent-[var(--teal)]"
               />
               <span>
                 I consent to share my contact and family details with an IRDAI-licensed
@@ -434,7 +471,7 @@ export function LeadCaptureModal({
             {errorMessage && (
               <p
                 role="alert"
-                className="rounded-lg border border-[var(--rose)]/40 bg-[var(--rose)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--rose)]"
+                className="rounded-lg border border-[var(--rose)]/40 bg-[var(--rose)]/10 px-3.5 py-2.5 text-sm font-medium text-[var(--rose)]"
               >
                 {errorMessage}
               </p>
@@ -444,14 +481,14 @@ export function LeadCaptureModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--surface)]"
+                className="min-h-[46px] rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60"
+                className="min-h-[46px] rounded-xl bg-[var(--accent)] px-5 py-2.5 text-base font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-60"
               >
                 {submitting ? "Submitting..." : "Confirm & Request Callback"}
               </button>

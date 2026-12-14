@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArogyaSnapshot } from "@/components/ArogyaSnapshot";
 import { Footer } from "@/components/Footer";
-import { HeroMatcher } from "@/components/HeroMatcher";
+import { HeroMatcher, type LeadPrefillContext } from "@/components/HeroMatcher";
 import { LeadCaptureModal } from "@/components/LeadCaptureModal";
 import { INITIAL_MITRAM_MESSAGE } from "@/components/MitramConversation";
 import { MitramRobotWidget } from "@/components/MitramRobotWidget";
@@ -13,10 +13,6 @@ import { PolicyAssistantSection } from "@/components/PolicyAssistantSection";
 import { type CategoryFilter, PolicyGrid } from "@/components/PolicyGrid";
 import { ScrollButtons } from "@/components/ScrollButtons";
 import { trackFunnelEvent } from "@/lib/api";
-import {
-  summarizeMembersForLead,
-  type QuickMatchMember,
-} from "@/lib/quickMatch";
 import type { ChatMessage, PolicySummary } from "@/types/aloha";
 
 export default function HomePage() {
@@ -24,8 +20,7 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(null);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
-  const [leadMemberCategories, setLeadMemberCategories] = useState<string[]>();
-  const [leadFamilyNotes, setLeadFamilyNotes] = useState<string>("");
+  const [leadPrefill, setLeadPrefill] = useState<LeadPrefillContext>({});
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     INITIAL_MITRAM_MESSAGE,
@@ -40,17 +35,10 @@ export default function HomePage() {
 
   const openLeadCapture = (
     policy: PolicySummary | null = null,
-    members?: QuickMatchMember[]
+    prefill?: LeadPrefillContext
   ) => {
     setLeadPolicy(policy);
-    if (members && members.length > 0) {
-      const summary = summarizeMembersForLead(members);
-      setLeadMemberCategories(summary.categories);
-      setLeadFamilyNotes(summary.notes);
-    } else {
-      setLeadMemberCategories(undefined);
-      setLeadFamilyNotes("");
-    }
+    setLeadPrefill(prefill ?? {});
     setLeadModalOpen(true);
     void trackFunnelEvent("take_plan_clicked", chatSessionId, {
       product_slug: policy?.slug ?? "advisor_general",
@@ -67,7 +55,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroMatcher
           onSelectPolicy={openPolicyDetails}
-          onTakePlan={(policy, members) => openLeadCapture(policy, members)}
+          onTakePlan={(policy, prefill) => openLeadCapture(policy, prefill)}
         />
         <PolicyGrid
           mode="featured"
@@ -95,8 +83,10 @@ export default function HomePage() {
       <LeadCaptureModal
         open={leadModalOpen}
         initialPolicy={leadPolicy}
-        initialMemberCategories={leadMemberCategories}
-        initialFamilyNotes={leadFamilyNotes}
+        initialAge={leadPrefill.age}
+        initialDob={leadPrefill.dob}
+        initialMemberCategories={leadPrefill.categories}
+        initialFamilyNotes={leadPrefill.notes}
         sessionId={chatSessionId}
         onClose={() => setLeadModalOpen(false)}
       />

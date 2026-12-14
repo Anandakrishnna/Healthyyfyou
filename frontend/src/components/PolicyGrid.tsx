@@ -28,6 +28,12 @@ import type {
   ProductCategory,
 } from "@/types/aloha";
 
+const HOME_AGE_BRACKET_PLANS: Array<{ bracket: string; slug: string }> = [
+  { bracket: "Ages 18–45", slug: "yuva-bharat-health-policy" },
+  { bracket: "Ages 45–60", slug: "new-india-mediclaim-policy" },
+  { bracket: "Ages 60 & 65+", slug: "arogya-sanjeevani" },
+];
+
 export type CategoryFilter = "all" | InsuranceCategory | null;
 
 interface PolicyGridProps {
@@ -98,29 +104,23 @@ export function PolicyGrid({
       ? INSURANCE_CATEGORIES.find((c) => c.id === activeCategory)
       : null;
 
-  const baseList =
-    mode === "featured"
-      ? NEW_INDIA_POLICIES.filter((p) => p.isFeatured)
-      : NEW_INDIA_POLICIES;
+  const featuredAgePolicies = HOME_AGE_BRACKET_PLANS.map((item) => ({
+    bracket: item.bracket,
+    policy: NEW_INDIA_POLICIES.find((p) => p.slug === item.slug),
+  })).filter(
+    (entry): entry is { bracket: string; policy: PolicySummary } =>
+      Boolean(entry.policy)
+  );
 
   const showPoliciesList =
-    mode === "featured" || activeCategory !== null || normalizedQuery.length > 0;
+    activeCategory !== null || normalizedQuery.length > 0;
 
   const visiblePolicies = showPoliciesList
-    ? baseList.filter((policy) => {
+    ? NEW_INDIA_POLICIES.filter((policy) => {
         if (
           mode === "full" &&
           activeCategory &&
-          activeCategory !== "all" &&
-          !normalizedQuery
-        ) {
-          if (policy.insuranceCategory !== activeCategory) return false;
-        }
-        if (
-          mode === "full" &&
-          activeCategory &&
-          activeCategory !== "all" &&
-          normalizedQuery
+          activeCategory !== "all"
         ) {
           if (policy.insuranceCategory !== activeCategory) return false;
         }
@@ -165,17 +165,17 @@ export function PolicyGrid({
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
               {mode === "featured"
-                ? "Popular New India Assurance Plans"
+                ? "Three Primary Age Plans"
                 : "Step 1 · Choose an Insurance Category"}
             </p>
             <h2 className="text-2xl font-semibold sm:text-4xl">
               {mode === "featured"
-                ? "Start with New India's key health plans."
+                ? "New India plans by age group."
                 : "Browse by New India Assurance category."}
             </h2>
-            <p className="text-sm leading-relaxed opacity-80 sm:text-base">
+            <p className="text-base leading-relaxed text-[var(--muted)]">
               {mode === "featured"
-                ? "Explore featured policies below, or open the Plans & PDFs page to browse all 6 insurance categories and 38 policies & riders."
+                ? "Compare the three age-based plans below, or open all 38 official PDFs and categories."
                 : "Select any category below to reveal the policies under it, or search across all 38 plans and riders."}
             </p>
           </div>
@@ -183,9 +183,10 @@ export function PolicyGrid({
           {mode === "featured" ? (
             <Link
               href="/plans"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-3 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-3 text-base font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
             >
-              <span>Browse Categories &amp; PDFs</span>
+              <FileText className="h-5 w-5" aria-hidden="true" />
+              <span>Browse All 38 Plan PDFs</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ) : (
@@ -215,6 +216,78 @@ export function PolicyGrid({
             </div>
           )}
         </div>
+
+        {/* FEATURED HOME MODE: 3 Uncluttered Age-Bracket Cards */}
+        {mode === "featured" && (
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {featuredAgePolicies.map(({ bracket, policy }) => (
+              <article
+                key={policy.slug}
+                className="flex flex-col justify-between rounded-3xl border border-[var(--line)] border-t-4 border-t-[var(--teal)] bg-white p-6 shadow-xs sm:p-7"
+              >
+                <div className="space-y-4">
+                  <span className="inline-block rounded-full bg-[var(--teal)]/12 px-3.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
+                    {bracket}
+                  </span>
+
+                  <div>
+                    <h3 className="text-2xl font-semibold leading-snug text-[var(--ink)]">
+                      {policy.name}
+                    </h3>
+                    <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">
+                      {policy.tagline}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-2 border-t border-[var(--line)] pt-3 text-sm text-[var(--ink)]">
+                    {policy.keyHighlights.slice(0, 3).map((item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
+                          aria-hidden="true"
+                        />
+                        <span className="font-medium">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="rounded-xl border border-[var(--rose)]/35 bg-[var(--surface)] p-3.5 text-sm leading-relaxed">
+                    <p className="font-semibold text-[var(--rose)]">Good to know</p>
+                    <p className="mt-1 text-[var(--ink)]">{policy.keyLimitation}</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-col gap-2.5 border-t border-[var(--line)] pt-5">
+                  <button
+                    type="button"
+                    onClick={() => onTakePlan(policy)}
+                    className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2.5 text-base font-semibold text-white hover:opacity-95 transition-opacity"
+                  >
+                    Request Callback
+                  </button>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <a
+                      href={policy.pdfUrl ?? policy.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--teal)] bg-white px-3 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+                    >
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                      <span>Official PDF</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onSelectPolicy(policy)}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+                    >
+                      Key Terms
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
 
         {/* FULL MODE: Category Cards Displayed First */}
         {mode === "full" && (
@@ -258,16 +331,18 @@ export function PolicyGrid({
                         </span>
                       </div>
 
-                      <h3 className="mt-4 text-xl font-semibold">{cat.title}</h3>
-                      <p className="mt-0.5 text-xs font-medium text-[var(--teal)]">
+                      <h3 className="mt-4 text-xl font-semibold text-[var(--ink)]">
+                        {cat.title}
+                      </h3>
+                      <p className="mt-1 text-sm font-medium text-[var(--teal)]">
                         {cat.subtitle}
                       </p>
-                      <p className="mt-2.5 text-sm leading-relaxed opacity-80">
+                      <p className="mt-2.5 text-base leading-relaxed text-[var(--muted)]">
                         {cat.description}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-3.5 text-xs font-semibold text-[var(--teal)]">
+                    <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-3.5 text-sm font-semibold text-[var(--teal)]">
                       <span>
                         {isSelected ? "Showing policies below" : `View ${count} ${cat.id === "rider" ? "riders" : "policies"}`}
                       </span>
@@ -318,8 +393,8 @@ export function PolicyGrid({
           </div>
         )}
 
-        {/* Policies list (shown in featured mode, or after clicking a category / searching) */}
-        {showPoliciesList && (
+        {/* Policies list for full mode (after clicking a category / searching) */}
+        {mode === "full" && showPoliciesList && (
           <div id="category-policies" className="mt-12 scroll-mt-24">
             {mode === "full" && (
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
@@ -379,85 +454,74 @@ export function PolicyGrid({
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${style.badgeClass}`}
                           >
-                            #{policy.id} · {style.label}
+                            {style.label}
                           </span>
                           {policy.uin && (
-                            <span className="font-mono text-xs opacity-70">
+                            <span className="font-mono text-xs text-[var(--muted)]">
                               UIN: {policy.uin}
                             </span>
                           )}
                         </div>
 
                         <div>
-                          <h3 className="text-2xl font-semibold leading-snug">
+                          <h3 className="text-2xl font-semibold leading-snug text-[var(--ink)]">
                             {policy.name}
                           </h3>
-                          <p className="mt-2 text-sm leading-relaxed opacity-85 sm:text-base">
-                            {policy.tagline}
+                          <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">
+                            {policy.bestFor}
                           </p>
                         </div>
 
-                        <p className="text-sm opacity-80">
-                          <strong className="font-semibold">Best suited for:</strong>{" "}
-                          {policy.bestFor}
-                        </p>
-
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {policy.keyHighlights.map((keyTerm) => (
-                            <button
-                              key={keyTerm}
-                              type="button"
-                              onClick={() => onSelectPolicy(policy)}
-                              className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--teal)] transition-colors"
-                            >
-                              {keyTerm}
-                            </button>
+                        <ul className="space-y-1.5 border-t border-[var(--line)] pt-3 text-sm text-[var(--ink)]">
+                          {policy.keyHighlights.slice(0, 3).map((keyTerm) => (
+                            <li key={keyTerm} className="flex items-center gap-2">
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--teal)]"
+                                aria-hidden="true"
+                              />
+                              <span className="font-medium">{keyTerm}</span>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
 
                         <div className="rounded-xl border border-[var(--rose)]/35 bg-[var(--surface)] p-4 text-sm leading-relaxed">
                           <div className="flex items-center gap-2 font-semibold text-[var(--rose)]">
                             <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>Good to know</span>
                           </div>
-                          <p className="mt-1.5 opacity-90">{policy.keyLimitation}</p>
+                          <p className="mt-1.5 text-[var(--ink)]">
+                            {policy.keyLimitation}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
-                        <span className="text-xs opacity-75">
-                          {policy.facts.length} key term rows
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <a
-                            href={policy.pdfUrl ?? policy.officialUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
-                          >
-                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>
-                              {policy.pdfUrl
-                                ? policy.pdfLabel ?? "Official PDF"
-                                : "Official PDF & Page"}
-                            </span>
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => onSelectPolicy(policy)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--teal)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
-                          >
-                            <span>View Full Key Terms</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onTakePlan(policy)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
-                          >
-                            <span>Take Plan</span>
-                          </button>
-                        </div>
+                      <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--line)] pt-5">
+                        <a
+                          href={policy.pdfUrl ?? policy.officialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
+                        >
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            {policy.pdfUrl ? "Open Direct PDF" : "Open Official PDF"}
+                          </span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => onSelectPolicy(policy)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+                        >
+                          <span>Key Terms</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onTakePlan(policy)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
+                        >
+                          <span>Request Callback</span>
+                        </button>
                       </div>
                     </article>
                   );

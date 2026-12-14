@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #172722;
+  --ink: #13231e;
+  --muted: #3b4f48;
   --paper: #ffffff;
-  --surface: #f7faf9;
-  --accent: #e08e26;
-  --teal: #1f7a68;
-  --rose: #b8563c;
-  --line: rgba(23, 39, 34, 0.1);
+  --surface: #f5f9f8;
+  --accent: #d97c14;
+  --teal: #156e5c;
+  --rose: #b0462e;
+  --line: rgba(19, 35, 30, 0.14);
 }
 
 html {
@@ -20,6 +21,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.0625rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -33,7 +35,7 @@ h4,
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

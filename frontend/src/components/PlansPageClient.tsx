@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, Download, ExternalLink, FileText, FolderOpen } from "lucide-react";
+import { Download, ExternalLink, FileText, Search, X } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { LeadCaptureModal } from "@/components/LeadCaptureModal";
 import { MitramRobotWidget } from "@/components/MitramRobotWidget";
@@ -27,26 +27,37 @@ export function PlansPageClient({
     useState<CategoryFilter>(initialCategory);
   const [pdfCategoryFilter, setPdfCategoryFilter] =
     useState<InsuranceCategory | "all">("all");
+  const [pdfSearch, setPdfSearch] = useState("");
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
 
-  const officialPlanDocs =
-    pdfCategoryFilter === "all"
-      ? NEW_INDIA_POLICIES
-      : NEW_INDIA_POLICIES.filter(
-          (p) => p.insuranceCategory === pdfCategoryFilter
-        );
+  const normalizedSearch = pdfSearch.trim().toLowerCase();
+  const filteredPlanDocs = NEW_INDIA_POLICIES.filter((policy) => {
+    if (
+      pdfCategoryFilter !== "all" &&
+      policy.insuranceCategory !== pdfCategoryFilter
+    ) {
+      return false;
+    }
+    if (!normalizedSearch) return true;
+    return [policy.name, policy.bestFor, policy.tagline, policy.uin ?? ""]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalizedSearch);
+  });
 
   const openPolicyDetails = (policy: PolicySummary) => {
     setSelectedPolicy(policy);
-    void trackFunnelEvent("tradeoff_viewed", null, { product_slug: policy.slug });
+    void trackFunnelEvent("tradeoff_viewed", chatSessionId, {
+      product_slug: policy.slug,
+    });
   };
 
   const openLeadCapture = (policy: PolicySummary | null = null) => {
     setLeadPolicy(policy);
     setLeadModalOpen(true);
-    void trackFunnelEvent("take_plan_clicked", null, {
+    void trackFunnelEvent("take_plan_clicked", chatSessionId, {
       product_slug: policy?.slug ?? "advisor_general",
     });
   };
@@ -60,216 +71,217 @@ export function PlansPageClient({
       />
 
       <main className="flex-1">
-        {/* PDF & Brochure Library Header Band */}
+        {/* Clean, Senior-Friendly Official PDF Directory */}
         <section className="w-full border-b border-[var(--line)] bg-white">
           <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
-            <div className="flex flex-wrap items-center justify-end gap-4">
-              <a
-                href="https://www.newindia.co.in/health/all-products"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--teal)] hover:underline"
-              >
-                <span>New India Assurance Official Catalog</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="mt-4 max-w-3xl space-y-3">
-              <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
-                Plans &amp; Policy Documents
-              </p>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
-                New India Health Categories, Plans &amp; PDFs
-              </h1>
-              <p className="text-base leading-relaxed opacity-80">
-                Choose an insurance category below to view the policies under it, or
-                open available official brochures and uploaded PDF documents.
-              </p>
-              <div className="pt-2">
-                <a
-                  href="#plans"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:opacity-95 transition-opacity"
-                >
-                  <span>Jump to Insurance Categories</span>
-                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                </a>
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl space-y-3">
+                <p className="text-xs font-semibold tracking-wide uppercase text-[var(--teal)]">
+                  Official Documents · 38 Plans &amp; Riders
+                </p>
+                <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+                  Browse All Plan PDFs
+                </h1>
+                <p className="text-lg leading-relaxed text-[var(--muted)]">
+                  Open official New India Assurance brochures, check simple summaries,
+                  or request a callback on any plan.
+                </p>
               </div>
-            </div>
 
-            {/* PDF Library Box — displays all 38 plans' official PDFs & NIA document portals */}
-            <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)]/15 text-[var(--accent)]">
-                    <FileText className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 className="text-lg font-semibold">
-                      All 38 Official Plan PDFs &amp; Brochures
-                    </h2>
-                    <p className="text-xs opacity-75">
-                      Direct official NIA PDFs, prospectus/CIS portals for every plan,
-                      and any uploaded <code className="font-mono">assets/</code> PDFs
-                    </p>
-                  </div>
+              <div className="w-full lg:w-96">
+                <label htmlFor="plans-pdf-search" className="sr-only">
+                  Search all official plan PDFs
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="plans-pdf-search"
+                    name="pdf_search"
+                    type="search"
+                    value={pdfSearch}
+                    onChange={(event) => setPdfSearch(event.target.value)}
+                    placeholder="Search plan name, senior, maternity..."
+                    className="min-h-[50px] w-full rounded-xl border-2 border-[var(--line)] bg-[var(--surface)] py-2.5 pr-10 pl-12 text-base font-medium text-[var(--ink)] focus:border-[var(--teal)] focus:bg-white focus:outline-none"
+                  />
+                  {pdfSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setPdfSearch("")}
+                      aria-label="Clear search"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[var(--muted)] hover:text-[var(--ink)]"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-                <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-xs font-semibold">
-                  {NEW_INDIA_POLICIES.length + localPdfs.length} official docs
-                </span>
               </div>
+            </div>
 
-              {/* Filter by insurance category inside the PDF library */}
-              <div
-                className="mt-4 flex flex-wrap gap-2"
-                role="group"
-                aria-label="Filter official plan PDFs by category"
+            {/* Clean Category Tabs */}
+            <div
+              className="mt-7 flex flex-wrap items-center gap-2.5"
+              role="group"
+              aria-label="Filter official plan PDFs by category"
+            >
+              <button
+                type="button"
+                aria-pressed={pdfCategoryFilter === "all"}
+                onClick={() => setPdfCategoryFilter("all")}
+                className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                  pdfCategoryFilter === "all"
+                    ? "border-[var(--teal)] bg-[var(--teal)] text-white"
+                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--teal)]"
+                }`}
               >
+                All PDFs ({NEW_INDIA_POLICIES.length + localPdfs.length})
+              </button>
+              {INSURANCE_CATEGORIES.map((cat) => {
+                const active = pdfCategoryFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPdfCategoryFilter(cat.id)}
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                      active
+                        ? "border-[var(--teal)] bg-[var(--teal)] text-white"
+                        : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--teal)]"
+                    }`}
+                  >
+                    {cat.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Uploaded local PDFs (when present) */}
+            {localPdfs.length > 0 && pdfCategoryFilter === "all" && !normalizedSearch && (
+              <div className="mt-8 space-y-3">
+                <h2 className="text-base font-semibold text-[var(--teal)]">
+                  Uploaded Local PDFs ({localPdfs.length})
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {localPdfs.map((pdf) => (
+                    <article
+                      key={pdf.filename}
+                      className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5"
+                    >
+                      <div>
+                        <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--teal)]">
+                          PDF · {pdf.sizeLabel}
+                        </span>
+                        <h3 className="mt-2.5 text-lg font-semibold leading-snug text-[var(--ink)]">
+                          {pdf.title}
+                        </h3>
+                      </div>
+                      <div className="mt-4 flex items-center gap-2">
+                        <a
+                          href={pdf.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
+                        >
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                          <span>Open PDF</span>
+                        </a>
+                        <a
+                          href={pdf.url}
+                          download={pdf.filename}
+                          aria-label={`Download ${pdf.filename}`}
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-white hover:border-[var(--teal)]"
+                        >
+                          <Download className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Official Plan PDFs Grid */}
+            {filteredPlanDocs.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-10 text-center">
+                <p className="text-lg font-semibold text-[var(--ink)]">
+                  No plans matched &ldquo;{pdfSearch}&rdquo;.
+                </p>
                 <button
                   type="button"
-                  aria-pressed={pdfCategoryFilter === "all"}
-                  onClick={() => setPdfCategoryFilter("all")}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                    pdfCategoryFilter === "all"
-                      ? "border-[var(--teal)] bg-[var(--teal)] text-white"
-                      : "border-[var(--line)] bg-white hover:border-[var(--teal)]"
-                  }`}
+                  onClick={() => {
+                    setPdfSearch("");
+                    setPdfCategoryFilter("all");
+                  }}
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white"
                 >
-                  All Plans ({NEW_INDIA_POLICIES.length})
+                  Show All PDFs
                 </button>
-                {INSURANCE_CATEGORIES.map((cat) => {
-                  const active = pdfCategoryFilter === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setPdfCategoryFilter(cat.id)}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                        active
-                          ? "border-[var(--teal)] bg-[var(--teal)] text-white"
-                          : "border-[var(--line)] bg-white hover:border-[var(--teal)]"
-                      }`}
-                    >
-                      {cat.title}
-                    </button>
-                  );
-                })}
               </div>
-
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {localPdfs.map((pdf) => (
-                  <div
-                    key={pdf.filename}
-                    className="flex flex-col justify-between rounded-xl border border-[var(--line)] bg-white p-4 shadow-2xs"
-                  >
-                    <div>
-                      <span className="inline-block rounded-full bg-[var(--teal)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--teal)]">
-                        Uploaded PDF · {pdf.sizeLabel}
-                      </span>
-                      <h3 className="mt-2 text-sm font-semibold leading-snug">
-                        {pdf.title}
-                      </h3>
-                      <p className="mt-1 truncate font-mono text-[11px] opacity-60">
-                        {pdf.filename}
-                      </p>
-                    </div>
-                    <div className="mt-4 flex items-center gap-2 pt-2">
-                      <a
-                        href={pdf.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--teal)] px-3 py-2 text-xs font-semibold text-white hover:opacity-95"
-                      >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>View PDF</span>
-                      </a>
-                      <a
-                        href={pdf.url}
-                        download={pdf.filename}
-                        aria-label={`Download ${pdf.filename}`}
-                        className="inline-flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2 hover:border-[var(--teal)]"
-                      >
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                ))}
-
-                {officialPlanDocs.map((policy) => (
-                  <div
+            ) : (
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredPlanDocs.map((policy) => (
+                  <article
                     key={policy.slug}
-                    className="flex flex-col justify-between rounded-xl border border-[var(--line)] bg-white p-4 shadow-2xs"
+                    className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xs"
                   >
-                    <div>
+                    <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            policy.pdfUrl
-                              ? "bg-[var(--accent)]/15 text-[var(--accent)]"
-                              : "bg-[var(--teal)]/12 text-[var(--teal)]"
-                          }`}
-                        >
-                          #{policy.id} ·{" "}
-                          {policy.pdfUrl
-                            ? "Direct Official PDF"
-                            : "Official NIA PDF & Page"}
+                        <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--teal)] border border-[var(--line)]">
+                          {policy.pdfUrl ? "Direct Official PDF" : "Official Brochure"}
                         </span>
                         {policy.uin && (
-                          <span className="font-mono text-[10px] opacity-65">
+                          <span className="font-mono text-xs text-[var(--muted)]">
                             {policy.uin}
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2 text-sm font-semibold leading-snug">
+
+                      <h2 className="text-xl font-semibold leading-snug text-[var(--ink)]">
                         {policy.name}
-                      </h3>
-                      <p className="mt-1 text-xs opacity-70">
-                        {policy.pdfLabel ?? "Official NIA Prospectus, CIS & Policy Terms"}
+                      </h2>
+
+                      <p className="text-base leading-relaxed text-[var(--muted)]">
+                        {policy.bestFor}
                       </p>
                     </div>
-                    <div className="mt-4 flex items-center gap-2 pt-2">
+
+                    <div className="mt-5 space-y-2.5 border-t border-[var(--line)] pt-4">
                       <a
                         href={policy.pdfUrl ?? policy.officialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--teal)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+                        className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                         <span>
-                          {policy.pdfUrl ? "Open Direct PDF" : "Open Official PDF / Page"}
+                          {policy.pdfUrl ? "Open Direct PDF" : "Open Official PDF"}
                         </span>
                       </a>
-                      <button
-                        type="button"
-                        onClick={() => openPolicyDetails(policy)}
-                        className="rounded-lg border border-[var(--line)] bg-white px-2.5 py-2 text-xs font-semibold hover:border-[var(--teal)]"
-                      >
-                        Terms
-                      </button>
-                    </div>
-                  </div>
-                ))}
 
-                <div className="flex flex-col justify-between rounded-xl border border-dashed border-[var(--line)] bg-white/70 p-4">
-                  <div className="flex items-start gap-3">
-                    <FolderOpen
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[var(--teal)]"
-                      aria-hidden="true"
-                    />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold">Add custom PDF copies</p>
-                      <p className="text-xs leading-relaxed opacity-75">
-                        Place downloaded NIA CIS or wording{" "}
-                        <code className="font-mono">.pdf</code> files in{" "}
-                        <code className="font-mono">frontend/public/</code> or{" "}
-                        <code className="font-mono">assets/</code> to serve local copies.
-                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openPolicyDetails(policy)}
+                          className="min-h-[44px] rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--teal)] transition-colors"
+                        >
+                          Key Terms
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openLeadCapture(policy)}
+                          className="min-h-[44px] rounded-xl bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity"
+                        >
+                          Callback
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  </article>
+                ))}
               </div>
-            </div>
+            )}
           </div>
         </section>
 

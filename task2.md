@@ -54,69 +54,58 @@
 
 ---
 
+## Workflow Non-Breakage Guardrails (Protect Existing Flow in Phases 2–5)
+
+Any redesign work in Phases 2–5 **must preserve these contracts** after every phase:
+1. **End-to-End Conversion & Funnel Telemetry:** `Quick Match` / `/plans` / `MitramRobotWidget` -> `PlanDetailsModal` (`tradeoff_viewed`) -> `LeadCaptureModal` (`take_plan_clicked`) -> `POST /api/leads/` (`lead_submitted` + partner webhook/SMTP) must keep passing `chatSessionId`, `product_interest`, `age` (18–110 or derived `dob`), `family_details`, and explicit unchecked `dpdp_consent: true`.
+2. **Backend & RAG Compatibility:** Keep existing `/api/health/`, `/api/products/`, `/api/products/<slug>/`, `/api/chat/`, `/api/leads/`, `/api/events/`, and `/api/metrics/` response shapes backward-compatible (`25/25` backend tests green). Note: `"aloha-backend"` service key & `COMPLIANCE_CONFIRMATION_TEXT` are asserted by backend tests.
+3. **Design & Test Floor ([aloha.test.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/tests/aloha.test.ts)):** Keep `--paper: #ffffff;`, `html { font-size: 16px; }` (scale `body` via `rem` for `17–18px` senior readability), `:focus-visible`, `prefers-reduced-motion: reduce`, and all `38` policy links in [phase1Policies.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/data/phase1Policies.ts) intact.
+4. **Zero Dead Anchors / Overlaps:** If `#arogya-facts` (`ArogyaSnapshot`) or `#policy-assistant` is removed from `/`, remove every `#arogya-facts` / `#policy-assistant` link in `Navbar.tsx` / `HeroMatcher.tsx` in the same step, and keep bottom-right `MitramRobotWidget` above zero overlap with `ScrollButtons`.
+5. **Phase-End Verification Gate:** After finishing any phase, run BOTH `manage.py test aloha_api` **and** `npx next typegen && npm run typecheck && npm test && npm run build:vinext` before moving on or committing.
+
+---
+
 ## Phase 2: Senior-Friendly (`60+`) Design System, Decluttering & Arogya Removal (`frontend/`)
 
-- [ ] **2.1 Upgrade visual ergonomics for 60+ accessibility (`globals.css`)**
-  - Inspect and refine [globals.css](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/app/globals.css) inspired by `nivabupa.com`'s uncluttered whitespace:
-    - Raise base body size to `17px`–`18px` with generous line-height (`1.6`).
-    - Enforce high contrast for labels/hints (replace faint `opacity-65`/`opacity-70` small text with darker muted slate colors so 60+ users read effortlessly).
-    - Standardize large primary buttons/inputs (`min-height: 48px`, clear `3px` focus rings, crisp light white/surface separation).
-- [ ] **2.2 Simplify top navigation & footer**
-  - Streamline [Navbar.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/Navbar.tsx) to ultra-clear top-level items: **Home**, **Browse All PDFs** (`/plans`), **Guidelines**, **Contacts**, and **Talk to Advisor** (removing `/#arogya-facts` dropdown links and nested clutter).
-  - Simplify [Footer.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/Footer.tsx) with concise regulatory disclosure and larger readable contact/advisor triggers.
-- [ ] **2.3 Drop standalone Arogya Sanjeevani showcase from Home `/`**
-  - Remove `<ArogyaSnapshot />` (the 10-row Arogya Sanjeevani table and interactive room-rent slider calculator) from [page.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/app/page.tsx).
-  - Keep a lightweight, non-congested **4-Step Buying Checklist** (`Policy Guidelines` stripped to 4 short 1-line cards) without dense prose.
+- [x] **2.1 Upgrade visual ergonomics for 60+ accessibility (`globals.css`)**
+  - Refined [globals.css](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/app/globals.css) with `--muted: #3b4f48;` high-contrast slate ink, `17px` (`1.0625rem`) body typography (`html` kept `16px` for rem scale), `3px` `:focus-visible` ring, and generous spacing.
+- [x] **2.2 Simplify top navigation & footer**
+  - Streamlined [Navbar.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/Navbar.tsx) to **Home**, **Browse All PDFs**, **Guidelines**, **Contacts**, **Talk to Advisor**, and mobile hamburger drawer with `44px+` touch targets (removed `#arogya-facts` links).
+  - Simplified [Footer.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/Footer.tsx) with larger readable copy and high contrast.
+- [x] **2.3 Drop standalone Arogya Sanjeevani showcase from Home `/`**
+  - Removed the Arogya Sanjeevani line-by-line table and slider calculator from [ArogyaSnapshot.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/ArogyaSnapshot.tsx), keeping a crisp 4-step buying checklist (`#policy-guidelines`).
 
 ---
 
 ## Phase 3: Clean Hero Intro + Individual / Family DOB Flow & 3-Bracket UI (`frontend/`)
 
-- [ ] **3.1 Build pure, unit-tested DOB & Age-Bracket matcher (`src/lib/dobMatcher.ts`)**
-  - Implement accurate DOB-to-age calculation (`calculateAgeFromDob(dob, today)` handling exact month/day boundaries and rejecting future or invalid dates like Feb 30).
-  - Map cleanly to the 3 primary policy brackets:
-    - **Age `18–45`** → **Yuva Bharat Health Policy** (`yuva-bharat-health-policy`)
-    - **Age `46–59` (or `45–60`)** → **New India Mediclaim Policy** (`new-india-mediclaim-policy`, or Floater if Family & confirmed in `0.2`)
-    - **Age `60+ / 65+`** → Confirmed `60+/65+` policy (`arogya-sanjeevani` or `sixty-plus-mediclaim`)
-    - Edge cases: handle exact boundary ages (`18`, `45`, `46`, `60`, `65`) and `< 18` minors (e.g., if only a minor `< 18` is entered, explain parent proposer requirement).
-  - Retain the single-`Self` guard from [quickMatch.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/lib/quickMatch.ts).
-- [ ] **3.2 Redesign Hero Section ([HeroMatcher.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/HeroMatcher.tsx))**
-  - **Left column (Clean Intro):** Spacious, welcoming plain-English introduction (no heavy badge stacks or dense paragraphs), short 3-point calm reassurance (`Plain English · Honest Trade-Offs · No Spam Calls`), and a prominent **"Browse All Official PDFs →"** button to `/plans`.
-  - **Right column (Niva-Bupa-inspired Clean Selector):**
-    1. Clear step header + **2 large tabs:** **Individual** | **Family**.
-    2. **If Individual:** Senior-friendly DOB input (`Day / Month / Year` fields or simple date picker with instant calculated age pill like `"Age: 62 yrs"`) — plus a single tap preset fallback if a user only knows approximate age.
-    3. **If Family:** Simple **"Add Family Member"** list where each row captures **Relation** (`Self`, `Spouse`, `Child`, `Mother`, `Father`, etc. with `Self` allowed max once) and **DOB** (`DD / MM / YYYY` -> auto-calculated age), displayed as large, readable removable cards.
-    4. **Clean Result Box:** Single recommended plan for the entered age(s) with max 3 spacious bullet highlights, 1 clear `"Good to know"` caveat, **`Open Official PDF`**, **`Key Terms`**, and **`Request Callback`** (pre-filling [LeadCaptureModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/LeadCaptureModal.tsx) with DOBs, ages, and family members).
-- [ ] **3.3 Replace cluttered Home Featured Grid with 3 Spacious Age-Bracket Cards**
-  - Simplify `mode="featured"` in [PolicyGrid.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PolicyGrid.tsx) into 3 clean cards for the 3 age groups (**Ages 18–45 · Yuva Bharat**, **Ages 45–60 · New India Mediclaim**, **Ages 60 & 65+ · Senior Plan**) + clear **"Browse All Plan PDFs"** CTA.
+- [x] **3.1 Build pure, unit-tested DOB & Age-Bracket matcher (`src/lib/dobMatcher.ts`)**
+  - Implemented [dobMatcher.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/lib/dobMatcher.ts) (`calculateAgeFromDob`, `addDobFamilyMember`, `matchPlanByDob`, `buildDobLeadPrefill`) handling exact calendar validation, future/invalid DOB rejection, single-`Self` guard, `<18` proposer warning, and routing for `18–45` (**Yuva Bharat**), `45–60` (**New India Mediclaim** / **Floater Mediclaim**), and `60 & 65+` (**Arogya Sanjeevani** with `65+` Sixty Plus Mediclaim advisory).
+- [x] **3.2 Redesign Hero Section ([HeroMatcher.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/HeroMatcher.tsx))**
+  - Built calm intro + prominent **`Browse All Official PDFs`** link alongside the **Individual | Family** switcher using senior-friendly `Day / Month / Year` inputs ([DobInputRow.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/DobInputRow.tsx)), pre-filling [LeadCaptureModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/LeadCaptureModal.tsx) via [page.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/app/page.tsx) (`initialAge`, `initialDob`, member categories & DOB notes).
+- [x] **3.3 Replace cluttered Home Featured Grid with 3 Spacious Age-Bracket Cards**
+  - Updated `mode="featured"` in [PolicyGrid.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PolicyGrid.tsx) into 3 spacious age cards (**Ages 18–45 · Yuva Bharat**, **Ages 45–60 · New India Mediclaim**, **Ages 60 & 65+ · Arogya Sanjeevani**) with `Official PDF`, `Key Terms`, `Request Callback`, and **`Browse All 38 Plan PDFs`**.
 
 ---
 
 ## Phase 4: Uncluttered "Browse All Plans & PDFs" Page (`/plans`)
 
-- [ ] **4.1 Redesign `/plans` PDF Directory ([PlansPageClient.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PlansPageClient.tsx))**
-  - Remove congested micro-badges and wall-of-text blurbs.
-  - Put a clean, high-contrast **Search Bar** + **Category Filter Tabs** right at the top, followed by crisp, easy-to-scan cards showing: **Plan Name**, **1-line Who It Fits**, **Large `Open Official PDF` button**, and **View Summary / Request Callback**.
-  - Respect Phase 0 decision regarding `Arogya Sanjeevani` visibility (`exclude` or filter from featured list if fully dropped).
-- [ ] **4.2 Simplify Plan Cards & Key Terms Modal ([PolicyGrid.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PolicyGrid.tsx), [PlanDetailsModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PlanDetailsModal.tsx))**
-  - Cut text congestion inside cards: show 3 short bullets max, a clear 1-sentence `"Good to know"`, and clean action buttons (`Open Official PDF`, `Key Terms`, `Request Callback`).
-  - Give `PlanDetailsModal` larger table text and generous row padding for `60+` readability.
+- [x] **4.1 Redesign `/plans` PDF Directory ([PlansPageClient.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PlansPageClient.tsx))**
+  - Removed congested sub-badges and the developer placeholder card; added clean top Search Bar + `44px+` Category Filter Pills and uncluttered official PDF cards (`Open Direct PDF` / `Open Official PDF`, `Key Terms`, `Callback`).
+- [x] **4.2 Simplify Plan Cards & Key Terms Modal ([PolicyGrid.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PolicyGrid.tsx), [PlanDetailsModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PlanDetailsModal.tsx))**
+  - Simplified category plan cards to 3 clean highlights, 1 clear `"Good to know"` box, and `44px+` actions; upgraded `PlanDetailsModal` table typography (`text-base`) and spacing for `60+` readability.
 
 ---
 
 ## Phase 5: Keep Mitram Robot + Callback Modal Polish, QA & Deployment
 
-- [ ] **5.1 Keep & align Mitram bottom-right tiny robot ([MitramRobotWidget.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/MitramRobotWidget.tsx))**
-  - Ensure `MitramRobotWidget` stays fixed in the bottom-right corner on both `/` and `/plans` with larger readable text inside the chat bubble (`>= 15px–16px` for 60+ users).
-  - Update quick prompts to reflect **18–45 Yuva Bharat**, **45–60 New India Mediclaim**, and **60+/65+ Senior cover**.
-  - Remove inline `#policy-assistant` section from Home `/` if confirmed in `0.2`, keeping Mitram cleanly in the bottom-right widget.
-- [ ] **5.2 Keep & update Callback Modal ([LeadCaptureModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/LeadCaptureModal.tsx))**
-  - Auto-populate `age` (from `Individual` DOB or proposer `Self` DOB), `family_details` (all family members + DOBs + ages), and `product_interest` (the matched plan).
-  - Preserve **explicit unchecked DPDP consent** (`dpdp_consent: true` required before submit).
-- [ ] **5.3 Expand automated test coverage**
-  - Backend: test Yuva Bharat & New India Mediclaim RAG retrieval, out-of-scope guardrails, and DOB-enriched lead handoff (`manage.py test aloha_api`).
-  - Frontend ([aloha.test.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/tests/aloha.test.ts)): unit-test `dobMatcher.ts` across exact boundary ages (`17`, `18`, `45`, `46`, `60`, `65`, `72`), Individual vs. Family routing, invalid/future DOB rejection, single-`Self` enforcement, and `LeadCaptureModal` prefill formatting.
+- [x] **5.1 Keep & align Mitram bottom-right tiny robot ([MitramRobotWidget.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/MitramRobotWidget.tsx), [MitramConversation.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/MitramConversation.tsx), [PolicyAssistantSection.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/PolicyAssistantSection.tsx))**
+  - Kept `MitramRobotWidget` anchored bottom-right on both `/` and `/plans` with larger `text-base` bubbles, `44px+` input/Send controls, and quick prompts aligned to `18–45` Yuva Bharat, `45–60` New India Mediclaim, and `60 & 65+` cover.
+- [x] **5.2 Keep & update Callback Modal ([LeadCaptureModal.tsx](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/src/components/LeadCaptureModal.tsx))**
+  - Auto-populates `age`, `dob`, `product_interest`, family member pills, and DOB notes (`maxLength=500`/`600`), grouped ALL 38 policies in `#lead-plan` (`<optgroup>` for Retail / Group / Riders), upgraded to `46px` senior-friendly controls, and preserved explicit unchecked DPDP consent.
+- [x] **5.3 Expand automated test coverage**
+  - Backend: **25/25 passing** (`test_rag.py` & `tests.py` covering Yuva Bharat, New India Mediclaim, Floater, guardrails, and DOB lead capture) + `ingest_policies.py --dry-run` (**92 chunks**).
+  - Frontend ([aloha.test.ts](file:///c:/Users/anandakrishna/Documents/Healthyyfyou/frontend/tests/aloha.test.ts)): **15/15 passing** across 6 suites (`dobMatcher.ts` boundaries `17/18/44/45/46/60/65/68`, single-`Self` guard, DOB lead prefill + `submitLead`).
 - [ ] **5.4 Senior-usability (`60+`) browser QA & live deployment**
-  - Verify `npx next typegen`, `npm run typecheck`, `npm test`, and `npm run build:vinext`.
-  - Test desktop (`1440px`) and mobile (`375px` — zero horizontal overflow, clean DOB entry, easy PDF links, Mitram robot chat, and callback submission).
-  - Commit & push to GitHub, deploy permanent Cloudflare Worker (`npx cf auth login` + `npm run deploy:vinext` with `NEXT_PUBLIC_API_URL`) and hosted Django backend (`render.yaml` / Railway).
+  - [x] Verified `npx next typegen`, `tsc --noEmit` (**0 errors**), `npm test` (**15/15**), and `npm run build:vinext` (**Build complete**).
+  - [ ] Commit & push v2 redesign to GitHub, run `375px` mobile + desktop browser walkthrough (once Chrome remote debugging is allowed), and deploy to Cloudflare Workers + hosted Django backend (`render.yaml` / Railway).

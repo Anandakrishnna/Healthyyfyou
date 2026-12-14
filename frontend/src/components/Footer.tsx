@@ -14,58 +14,56 @@ export function Footer({ onOpenAdvisor }: FooterProps) {
         <div className="grid gap-10 border-b border-[var(--line)] pb-10 md:grid-cols-12">
           <div className="space-y-4 md:col-span-4">
             <AlohaLogo />
-            <p className="max-w-sm pt-1 text-sm leading-relaxed opacity-80">
-              Clear policy comparisons for New India Assurance Mediclaim plans, backed by
-              published product terms and UIN references.
+            <p className="max-w-sm pt-1 text-base leading-relaxed text-[var(--muted)]">
+              Simple New India Assurance health plan comparisons built for every age
+              group—clear terms, official PDFs, and zero spam.
             </p>
           </div>
 
           <div className="space-y-3 md:col-span-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
-              Contacts &amp; Resources
+              Advisor &amp; Official Portal
             </p>
-            <div className="flex flex-col items-start gap-2.5 text-sm">
+            <div className="flex flex-col items-start gap-3 text-base">
               <button
                 type="button"
                 onClick={onOpenAdvisor}
-                className="inline-flex items-center gap-2 font-semibold text-[var(--teal)] hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-[var(--teal)] hover:underline"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
-                <span>Speak with a Licensed Advisor</span>
+                <span>Request Free Callback</span>
               </button>
               <a
                 href="https://www.newindia.co.in/health/all-products"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 opacity-80 hover:text-[var(--teal)] hover:opacity-100"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-[var(--muted)] hover:text-[var(--teal)]"
               >
-                <span>New India Assurance Official Catalog</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>New India Official Catalog</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          <div className="space-y-3 text-xs leading-relaxed opacity-80 md:col-span-5">
-            <p className="font-semibold uppercase tracking-wide opacity-100">
-              Important Policy &amp; Regulatory Notice
+          <div className="space-y-3 text-sm leading-relaxed text-[var(--muted)] md:col-span-5">
+            <p className="font-semibold uppercase tracking-wide text-[var(--ink)]">
+              Important Regulatory Notice
             </p>
             <p>
-              This platform summarizes public New India Assurance product pages and is not
-              an insurance contract or binding premium quote. The current Policy Schedule,
-              Customer Information Sheet (CIS), policy wording, endorsements, and accepted
-              proposal control all claims and eligibility.
+              Healthyyfyou summarizes public New India Assurance product sheets in plain
+              language. Your signed Policy Schedule, Customer Information Sheet (CIS),
+              and wording control all claims.
             </p>
             <p>
-              Policy solicitation, final premium quoting, and issuance are performed
-              exclusively by an IRDAI-licensed partner. User contact details are never
-              shared without explicit consent under India&rsquo;s DPDP Act.
+              Exact quotes and issuance are handled solely by an IRDAI-licensed partner.
+              Your contact details are shared only after your explicit consent.
             </p>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs opacity-70">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--muted)]">
           <p>© {new Date().getFullYear()} Healthyyfyou</p>
-          <p>Source basis: New India Assurance public product disclosures</p>
+          <p>Source basis: New India Assurance public product pages</p>
         </div>
       </div>
     </footer>

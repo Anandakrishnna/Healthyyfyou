@@ -7,10 +7,10 @@ import { sendChatMessage } from "@/lib/api";
 import type { ChatMessage, PolicySummary } from "@/types/aloha";
 
 export const MITRAM_QUICK_PROMPTS = [
-  "Looking for a plan for myself",
-  "Need cover for parents aged 60+",
-  "What is the room rent limit in Arogya Sanjeevani?",
-  "How does TOP-UP Mediclaim work?",
+  "Best plan for age 18–45 (Yuva Bharat)?",
+  "Best plan for age 45–60 (New India Mediclaim)?",
+  "Need senior cover for age 60 & 65+",
+  "Individual vs Family Floater difference?",
   "Which plans cover AYUSH treatment?",
 ] as const;
 
@@ -18,7 +18,7 @@ export const INITIAL_MITRAM_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Hi, I'm Mitram! Ask me anything about New India Assurance health plans—every answer comes from our verified policy sheets with honest trade-offs upfront.",
+    "Hi, I'm Mitram! Ask me about New India Assurance plans for ages 18–45, 45–60, or 60 & 65+—every answer comes from verified policy sheets.",
 };
 
 interface UseMitramChatArgs {
@@ -110,18 +110,18 @@ export function MitramConversation({
   return (
     <div className="flex flex-col overflow-hidden bg-[var(--surface)]">
       {compact && chat.messages.length <= 1 && (
-        <div className="border-b border-[var(--line)] bg-white px-4 py-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide opacity-65">
+        <div className="border-b border-[var(--line)] bg-white px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
             Quick questions
           </p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {MITRAM_QUICK_PROMPTS.slice(0, 3).map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 disabled={chat.sending}
                 onClick={() => void chat.submitPrompt(prompt)}
-                className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors disabled:opacity-50"
+                className="min-h-[36px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-left text-xs font-medium text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors disabled:opacity-50"
               >
                 {prompt}
               </button>
@@ -144,7 +144,7 @@ export function MitramConversation({
               className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
             >
               <div
-                className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[92%] rounded-2xl px-4 py-3 text-base leading-relaxed whitespace-pre-line ${
                   isUser
                     ? "bg-[var(--teal)] text-white"
                     : "border border-[var(--line)] bg-white text-[var(--ink)]"
@@ -156,7 +156,7 @@ export function MitramConversation({
               {!isUser &&
                 msg.recommendedProducts &&
                 msg.recommendedProducts.length > 0 && (
-                  <div className="mt-2.5 w-full max-w-[92%] space-y-2.5">
+                  <div className="mt-2.5 w-full max-w-[94%] space-y-2.5">
                     <div className="flex flex-wrap gap-2">
                       {msg.recommendedProducts.map((slug) => {
                         const policy = findPolicyBySlug(slug);
@@ -166,7 +166,7 @@ export function MitramConversation({
                             key={slug}
                             type="button"
                             onClick={() => onSelectPolicy(policy)}
-                            className="rounded-lg border border-[var(--teal)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+                            className="min-h-[38px] rounded-xl border border-[var(--teal)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
                           >
                             Inspect {policy.name}
                           </button>
@@ -181,17 +181,17 @@ export function MitramConversation({
                             null;
                           onTakePlan(firstPolicy);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Take This Plan</span>
+                        <span>Request Callback</span>
                       </button>
                     </div>
 
                     {msg.tradeoffNote && (
-                      <div className="flex items-start gap-2 rounded-xl border border-[var(--rose)]/35 bg-white p-3 text-xs leading-relaxed">
+                      <div className="flex items-start gap-2 rounded-xl border border-[var(--rose)]/35 bg-white p-3 text-sm leading-relaxed">
                         <Info
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--rose)]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--rose)]"
                           aria-hidden="true"
                         />
                         <p>
@@ -207,7 +207,7 @@ export function MitramConversation({
         })}
 
         {chat.sending && (
-          <p className="text-xs font-medium opacity-65">
+          <p className="text-sm font-medium text-[var(--muted)]">
             Mitram is checking verified policy sheets...
           </p>
         )}
@@ -216,7 +216,7 @@ export function MitramConversation({
       {chat.errorMessage && (
         <p
           role="alert"
-          className="border-t border-[var(--rose)]/30 bg-[var(--rose)]/10 px-4 py-2 text-xs font-medium text-[var(--rose)]"
+          className="border-t border-[var(--rose)]/30 bg-[var(--rose)]/10 px-4 py-2 text-sm font-medium text-[var(--rose)]"
         >
           {chat.errorMessage}
         </p>
@@ -234,16 +234,16 @@ export function MitramConversation({
           type="text"
           value={chat.input}
           onChange={(event) => chat.setInput(event.target.value)}
-          placeholder="Ask Mitram about room rent, waiting periods, cover..."
+          placeholder="Ask Mitram about age plans, waiting periods..."
           aria-label="Ask Mitram a policy question"
           disabled={chat.sending}
-          className="min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-sm focus:border-[var(--teal)] focus:outline-none"
+          className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-base text-[var(--ink)] focus:border-[var(--teal)] focus:outline-none"
         />
         <button
           type="submit"
           disabled={chat.sending || !chat.input.trim()}
           aria-label="Send question to Mitram"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--teal)] px-3.5 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
         >
           <span>Ask</span>
           <Send className="h-4 w-4" aria-hidden="true" />

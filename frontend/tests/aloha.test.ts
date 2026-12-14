@@ -13,6 +13,12 @@ import {
   matchPolicyForMembers,
   summarizeMembersForLead,
 } from "../src/lib/quickMatch.ts";
+import {
+  addDobFamilyMember,
+  buildDobLeadPrefill,
+  calculateAgeFromDob,
+  matchPlanByDob,
+} from "../src/lib/dobMatcher.ts";
 
 describe("New India Assurance Catalog Integrity", () => {
   it("contains all 38 policies and riders across 6 categories", () => {
@@ -253,5 +259,108 @@ describe("Quick Match Optional Member Matcher", () => {
     const addedSecondChild = addQuickMatchMember(addedChild.members, "Child", 5);
     assert.equal(addedSecondChild.error, null);
     assert.equal(addedSecondChild.members.length, 3);
+  });
+});
+
+describe("DOB & Age-Bracket Matcher (18-45, 45-60, 60 & 65+)", () => {
+  const fixedToday = new Date(2026, 11, 14); // 2026-12-14
+
+  it("calculates exact age across birthday boundaries and rejects invalid/future DOB", () => {
+    assert.equal(calculateAgeFromDob("1981-12-14", fixedToday).age, 45);
+    assert.equal(calculateAgeFromDob("1981-12-15", fixedToday).age, 44);
+    assert.equal(calculateAgeFromDob("1961-12-14", fixedToday).age, 65);
+    assert.equal(calculateAgeFromDob("2028-01-01", fixedToday).age, null);
+    assert.match(
+      calculateAgeFromDob("1990-02-30", fixedToday).error ?? "",
+      /does not exist/i
+    );
+  });
+
+  it("routes 18-45 to Yuva Bharat, 45-60 to Mediclaim/Floater, and 60/65+ to Arogya", () => {
+    // 18-45
+    assert.equal(
+      matchPlanByDob("individual", "1981-12-14", [], fixedToday).policySlug,
+      "yuva-bharat-health-policy"
+    );
+    // 46-59 Individual vs Family
+    assert.equal(
+      matchPlanByDob("individual", "1980-12-14", [], fixedToday).policySlug,
+      "new-india-mediclaim-policy"
+    );
+    assert.equal(
+      matchPlanByDob(
+        "family",
+        "",
+        [{ id: "1", relation: "Self", dob: "1980-12-14", age: 46 }],
+        fixedToday
+      ).policySlug,
+      "new-india-floater-mediclaim"
+    );
+    // 60 and 65+
+    const senior60 = matchPlanByDob("individual", "1966-12-14", [], fixedToday);
+    assert.equal(senior60.policySlug, "arogya-sanjeevani");
+    const senior68 = matchPlanByDob("individual", "1958-01-10", [], fixedToday);
+    assert.equal(senior68.policySlug, "arogya-sanjeevani");
+    assert.match(senior68.seniorAdvisory ?? "", /Sixty Plus/i);
+  });
+
+  it("enforces single Self with DOB and builds LeadCaptureModal prefill cleanly", () => {
+    const first = addDobFamilyMember([], "Self", "1992-05-10", fixedToday);
+    assert.equal(first.error, null);
+    assert.equal(first.members.length, 1);
+
+    const dup = addDobFamilyMember(first.members, "self", "1990-01-01", fixedToday);
+    assert.equal(dup.members.length, 1);
+    assert.match(dup.error ?? "", /once/i);
+
+    const withMom = addDobFamilyMember(first.members, "Mother", "1961-06-01", fixedToday);
+    assert.equal(withMom.error, null);
+    assert.equal(withMom.members.length, 2);
+
+    const prefill = buildDobLeadPrefill("family", "", withMom.members, fixedToday);
+    assert.equal(prefill.dob, "1992-05-10");
+    assert.deepEqual(prefill.categories, ["Self", "Parents"]);
+    assert.match(prefill.notes, /Self \(DOB 1992-05-10, 34y\)/);
+    assert.match(prefill.notes, /Mother \(DOB 1961-06-01, 65y\)/);
+
+    const minorOnly = matchPlanByDob("individual", "2014-05-01", [], fixedToday);
+    assert.equal(minorOnly.minorOnly, true);
+    assert.match(minorOnly.summary, /adult parent or guardian/i);
+  });
+
+  it("forwards optional proposer dob cleanly via submitLead", async () => {
+    const originalFetch = globalThis.fetch;
+    let bodyText = "";
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      bodyText = String(init?.body ?? "");
+      return new Response(
+        JSON.stringify({
+          lead_id: 202,
+          status: "new",
+          partner_notified: false,
+          confirmation: "An IRDAI-licensed advisor will contact you.",
+        }),
+        { status: 201, headers: { "Content-Type": "application/json" } }
+      );
+    }) as typeof fetch;
+
+    try {
+      const res = await submitLead({
+        name: "Gopi Krishnan",
+        phone: "9847001122",
+        age: 62,
+        dob: "1964-06-15",
+        city: "Thrissur",
+        product_interest: "arogya-sanjeevani",
+        family_details: "Individual · DOB 1964-06-15 (62 yrs)",
+        dpdp_consent: true,
+      });
+      assert.equal(res.lead_id, 202);
+      const parsed = JSON.parse(bodyText) as Record<string, unknown>;
+      assert.equal(parsed.dob, "1964-06-15");
+      assert.equal(parsed.age, 62);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

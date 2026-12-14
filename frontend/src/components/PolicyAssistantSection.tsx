@@ -55,18 +55,17 @@ export function PolicyAssistantSection({
               <span>MITRAM · GUIDED POLICY Q&amp;A</span>
             </div>
 
-            <h2 className="text-2xl font-semibold sm:text-4xl">
-              Ask Mitram anything about New India health terms.
+            <h2 className="text-2xl font-semibold text-[var(--ink)] sm:text-4xl">
+              Ask Mitram anything about New India health plans.
             </h2>
 
-            <p className="text-sm leading-relaxed opacity-85 sm:text-base">
-              Ask about waiting periods, room caps, senior eligibility, or AYUSH cover.
-              Responses use only verified policy sheets and always highlight honest
-              trade-offs.
+            <p className="text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              Ask about 18–45, 45–60, or 60+ plans, waiting periods, or AYUSH cover.
+              Responses use verified policy sheets with honest trade-offs upfront.
             </p>
 
-            <div className="space-y-2 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wide opacity-65">
+            <div className="space-y-2.5 pt-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                 Quick questions
               </p>
               <div className="flex flex-wrap gap-2">
@@ -76,7 +75,7 @@ export function PolicyAssistantSection({
                     type="button"
                     disabled={chat.sending}
                     onClick={() => void chat.submitPrompt(prompt)}
-                    className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors disabled:opacity-50"
+                    className="min-h-[42px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:border-[var(--teal)] hover:text-[var(--teal)] transition-colors disabled:opacity-50"
                   >
                     {prompt}
                   </button>
