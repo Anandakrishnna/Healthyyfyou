@@ -175,6 +175,8 @@ export function PolicyGrid({
                 aria-hidden="true"
               />
               <input
+                id="category-policy-search"
+                name="category_search"
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -329,7 +331,17 @@ export function PolicyGrid({
 
                     <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-3.5 text-sm font-semibold text-[var(--teal)]">
                       <span>
-                        {isSelected ? "Showing policies below" : `View ${count} ${cat.id === "rider" ? "riders" : "policies"}`}
+                        {isSelected
+                          ? "Showing policies below"
+                          : `View ${count} ${
+                              cat.id === "rider"
+                                ? count === 1
+                                  ? "rider"
+                                  : "riders"
+                                : count === 1
+                                  ? "policy"
+                                  : "policies"
+                            }`}
                       </span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </div>

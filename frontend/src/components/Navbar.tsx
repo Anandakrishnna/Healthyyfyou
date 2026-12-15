@@ -38,16 +38,16 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
   }, []);
 
   const navLinkClass =
-    "relative py-2 text-[15px] font-semibold text-[var(--ink)] hover:text-[var(--teal)] transition-colors";
+    "relative py-2 text-sm font-semibold whitespace-nowrap text-[var(--ink)] hover:text-[var(--teal)] transition-colors xl:text-[15px]";
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[var(--line)] bg-white/95 backdrop-blur">
       <div ref={navRef}>
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8 xl:px-10">
           <Link
             href="/#home"
             aria-label="Healthyyfyou home"
-            className="min-w-0 shrink-0"
+            className="min-w-0 shrink"
             onClick={() => setMobileMenuOpen(false)}
           >
             <AlohaLogo />
@@ -55,7 +55,7 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-8 lg:flex"
+            className="hidden items-center gap-5 lg:flex xl:gap-8"
           >
             <Link href="/#home" className={navLinkClass}>
               Home
@@ -78,17 +78,19 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAdvisor();
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--teal)] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:opacity-95 transition-opacity sm:px-5"
+              aria-label="Talk to Advisor"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--teal)] px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-xs hover:opacity-95 transition-opacity sm:min-h-[44px] sm:gap-2 sm:px-5"
             >
-              <PhoneCall className="h-4 w-4" aria-hidden="true" />
-              <span>Talk to Advisor</span>
+              <PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Talk to Advisor</span>
+              <span className="sm:hidden">Advisor</span>
             </button>
 
             <button

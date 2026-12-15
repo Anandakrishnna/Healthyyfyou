@@ -94,9 +94,9 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
       id="home"
       className="relative w-full scroll-mt-24 border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f7fafe] to-white"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10 lg:py-11">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-10 xl:gap-12 xl:px-10 xl:py-11">
         {/* Left column: Niva-Bupa-style verified achievements + psychologist reassurance */}
-        <div className="hero-reveal space-y-4 lg:col-span-6">
+        <div className="hero-reveal min-w-0 space-y-4 lg:col-span-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--teal)]/20 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
             <Award className="h-4 w-4 text-[#c97a00]" aria-hidden="true" />
             <span>New India Assurance &middot; Govt. of India Undertaking</span>
@@ -176,7 +176,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
         </div>
 
         {/* Right column: Elevated Niva-Bupa-style Match Widget */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-xl shadow-[#0f2544]/[0.06]">
             <div className="border-b border-[var(--line)] bg-[#f8fbff] px-5 py-3.5 sm:px-6">
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--teal)]">
@@ -323,8 +323,8 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                     onSubmit={handleAddFamilyMember}
                     className="space-y-3 rounded-xl border border-[var(--line)] bg-white p-3.5"
                   >
-                    <div className="grid gap-3 sm:grid-cols-12 sm:items-end">
-                      <div className="sm:col-span-4">
+                    <div className="grid gap-3 sm:grid-cols-12 sm:items-end lg:grid-cols-1 lg:items-stretch xl:grid-cols-12 xl:items-end">
+                      <div className="sm:col-span-4 lg:col-span-1 xl:col-span-4">
                         <label
                           htmlFor="family-member-relation"
                           className="block text-sm font-semibold text-[var(--ink)]"
@@ -352,7 +352,7 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
                         </select>
                       </div>
 
-                      <div className="sm:col-span-8">
+                      <div className="sm:col-span-8 lg:col-span-1 xl:col-span-8">
                         <DobInputRow
                           idPrefix="family-member-dob"
                           label="Date of Birth"

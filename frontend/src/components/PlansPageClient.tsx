@@ -63,14 +63,14 @@ export function PlansPageClient({
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip">
       <Navbar
         onSelectPolicy={openPolicyDetails}
         onSelectCategory={setActiveCategory}
         onOpenAdvisor={() => openLeadCapture(null)}
       />
 
-      <main className="flex-1">
+      <main className="min-w-0 flex-1">
         {/* Clean, Senior-Friendly Official PDF Directory */}
         <section className="w-full border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f9fbff] to-white">
           <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">

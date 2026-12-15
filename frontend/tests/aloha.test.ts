@@ -174,6 +174,7 @@ describe("Design System & Accessibility Floor", () => {
     assert.match(css, /--font-jakarta/);
     assert.match(css, /--font-inter/);
     assert.match(css, /font-size:\s*16px;/);
+    assert.match(css, /overflow-x:\s*clip;/);
     assert.match(css, /:focus-visible/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
   });
