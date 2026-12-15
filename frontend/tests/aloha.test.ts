@@ -181,8 +181,13 @@ describe("Design System & Accessibility Floor", () => {
     const navbarPath = path.resolve(process.cwd(), "src", "components", "Navbar.tsx");
     const navbarSource = fs.readFileSync(navbarPath, "utf-8");
     assert.doesNotMatch(navbarSource, /href="\/plans"/);
+    assert.doesNotMatch(navbarSource, /#policy-guidelines/);
     assert.equal(
       fs.existsSync(path.resolve(process.cwd(), "src", "app", "plans", "page.tsx")),
+      false
+    );
+    assert.equal(
+      fs.existsSync(path.resolve(process.cwd(), "src", "components", "ArogyaSnapshot.tsx")),
       false
     );
   });

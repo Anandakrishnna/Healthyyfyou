@@ -59,8 +59,8 @@ export function Navbar({ onOpenAdvisor }: NavbarProps) {
             <Link href="/#plans" className={navLinkClass}>
               Age Plans
             </Link>
-            <Link href="/#policy-guidelines" className={navLinkClass}>
-              Guidelines
+            <Link href="/#policy-assistant" className={navLinkClass}>
+              Ask Mitram
             </Link>
             <Link href="/#contacts" className={navLinkClass}>
               Support
@@ -119,11 +119,11 @@ export function Navbar({ onOpenAdvisor }: NavbarProps) {
                 Age Plans
               </Link>
               <Link
-                href="/#policy-guidelines"
+                href="/#policy-assistant"
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
               >
-                Guidelines
+                Ask Mitram
               </Link>
               <Link
                 href="/#contacts"

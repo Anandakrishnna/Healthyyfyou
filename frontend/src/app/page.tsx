@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ArogyaSnapshot } from "@/components/ArogyaSnapshot";
 import { Footer } from "@/components/Footer";
 import { HeroMatcher, type LeadPrefillContext } from "@/components/HeroMatcher";
 import { LeadCaptureModal } from "@/components/LeadCaptureModal";
@@ -62,7 +61,6 @@ export default function HomePage() {
           onSelectPolicy={openPolicyDetails}
           onTakePlan={(policy) => openLeadCapture(policy)}
         />
-        <ArogyaSnapshot />
         <PolicyAssistantSection
           sessionId={chatSessionId}
           onSessionIdChange={setChatSessionId}

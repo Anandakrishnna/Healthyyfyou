@@ -41,10 +41,10 @@ export function Footer({ onOpenAdvisor }: FooterProps) {
                 Compare Age Plans
               </Link>
               <Link
-                href="/#policy-guidelines"
+                href="/#policy-assistant"
                 className="text-slate-300 hover:text-white transition-colors"
               >
-                Buying Guidelines
+                Ask Mitram Assistant
               </Link>
               <a
                 href="https://www.newindia.co.in/health/all-products"
