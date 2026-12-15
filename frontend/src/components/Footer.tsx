@@ -35,10 +35,16 @@ export function Footer({ onOpenAdvisor }: FooterProps) {
                 <span>Request Advisor Callback</span>
               </button>
               <Link
-                href="/plans"
+                href="/#plans"
                 className="text-slate-300 hover:text-white transition-colors"
               >
-                Plans &amp; Official PDFs
+                Compare Age Plans
+              </Link>
+              <Link
+                href="/#policy-guidelines"
+                className="text-slate-300 hover:text-white transition-colors"
+              >
+                Buying Guidelines
               </Link>
               <a
                 href="https://www.newindia.co.in/health/all-products"

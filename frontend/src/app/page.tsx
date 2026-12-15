@@ -48,11 +48,7 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip">
-      <Navbar
-        onSelectPolicy={openPolicyDetails}
-        onSelectCategory={setActiveCategory}
-        onOpenAdvisor={() => openLeadCapture(null)}
-      />
+      <Navbar onOpenAdvisor={() => openLeadCapture(null)} />
       <main className="min-w-0 flex-1">
         <HeroMatcher
           onSelectPolicy={openPolicyDetails}

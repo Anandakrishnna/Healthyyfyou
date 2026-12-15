@@ -4,16 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, PhoneCall, X } from "lucide-react";
 import { AlohaLogo } from "@/components/AlohaLogo";
-import type { CategoryFilter } from "@/components/PolicyGrid";
-import type { PolicySummary } from "@/types/aloha";
 
 interface NavbarProps {
-  onSelectPolicy?: (policy: PolicySummary) => void;
-  onSelectCategory?: (category: CategoryFilter) => void;
   onOpenAdvisor: () => void;
 }
 
-export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
+export function Navbar({ onOpenAdvisor }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -62,13 +58,6 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
             </Link>
             <Link href="/#plans" className={navLinkClass}>
               Age Plans
-            </Link>
-            <Link
-              href="/plans"
-              onClick={() => onSelectCategory?.(null)}
-              className={navLinkClass}
-            >
-              Plans &amp; PDFs
             </Link>
             <Link href="/#policy-guidelines" className={navLinkClass}>
               Guidelines
@@ -128,16 +117,6 @@ export function Navbar({ onSelectCategory, onOpenAdvisor }: NavbarProps) {
                 className="py-3 text-[var(--ink)] hover:text-[var(--teal)]"
               >
                 Age Plans
-              </Link>
-              <Link
-                href="/plans"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onSelectCategory?.(null);
-                }}
-                className="py-3 font-semibold text-[var(--teal)]"
-              >
-                Plans &amp; PDFs
               </Link>
               <Link
                 href="/#policy-guidelines"

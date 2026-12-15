@@ -177,6 +177,14 @@ describe("Design System & Accessibility Floor", () => {
     assert.match(css, /overflow-x:\s*clip;/);
     assert.match(css, /:focus-visible/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
+
+    const navbarPath = path.resolve(process.cwd(), "src", "components", "Navbar.tsx");
+    const navbarSource = fs.readFileSync(navbarPath, "utf-8");
+    assert.doesNotMatch(navbarSource, /href="\/plans"/);
+    assert.equal(
+      fs.existsSync(path.resolve(process.cwd(), "src", "app", "plans", "page.tsx")),
+      false
+    );
   });
 });
 
