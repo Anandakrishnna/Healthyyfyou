@@ -94,25 +94,25 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
       id="home"
       className="relative w-full scroll-mt-24 border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f7fafe] to-white"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-7 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-8 xl:gap-10 xl:px-10 xl:py-9">
+      <div className="mx-auto grid w-full max-w-7xl gap-7 px-4 py-5 sm:px-6 sm:py-6 lg:grid-cols-12 lg:items-start lg:gap-8 lg:px-8 lg:py-7 xl:gap-10 xl:px-10 xl:py-8">
         {/* Left column: Niva-Bupa-style verified achievements + compact psychologist reassurance */}
-        <div className="hero-reveal min-w-0 space-y-3 lg:col-span-6">
+        <div className="hero-reveal min-w-0 space-y-3.5 lg:col-span-6 lg:pt-2">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--teal)]/20 bg-white px-3 py-0.5 text-[11px] font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
             <Award className="h-3.5 w-3.5 text-[#c97a00]" aria-hidden="true" />
             <span>New India Assurance &middot; Est. 1919</span>
           </div>
 
-          <h1 className="space-y-1">
-            <span className="block text-2xl leading-[1.12] font-extrabold tracking-tight text-[#0086cc] sm:text-[2rem]">
+          <h1 className="space-y-1.5">
+            <span className="block text-[1.75rem] leading-[1.1] font-extrabold tracking-tight text-[#0086cc] sm:text-[2.35rem] lg:text-[2.5rem]">
               India&rsquo;s Largest Public-Sector Insurer
             </span>
-            <span className="block text-base leading-snug font-bold text-[var(--ink)] sm:text-lg">
+            <span className="block text-lg leading-snug font-bold text-[var(--ink)] sm:text-xl lg:text-[1.35rem]">
               IRDAI-designated D-SII &middot; Govt. of India backed since{" "}
               <span className="text-[#c97a00]">1919</span>
             </span>
           </h1>
 
-          <p className="text-sm font-semibold text-[var(--ink)] sm:text-base">
+          <p className="text-base font-bold text-[var(--ink)] sm:text-[1.0625rem]">
             38 official health plans &mdash; clear limits &amp; trade-offs upfront.
           </p>
 
