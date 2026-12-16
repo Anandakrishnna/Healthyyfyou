@@ -94,83 +94,83 @@ export function HeroMatcher({ onSelectPolicy, onTakePlan }: HeroMatcherProps) {
       id="home"
       className="relative w-full scroll-mt-24 border-b border-[var(--line)] bg-gradient-to-b from-[#edf4fc] via-[#f7fafe] to-white"
     >
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-10 xl:gap-12 xl:px-10 xl:py-11">
-        {/* Left column: Niva-Bupa-style verified achievements + psychologist reassurance */}
-        <div className="hero-reveal min-w-0 space-y-4 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--teal)]/20 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
-            <Award className="h-4 w-4 text-[#c97a00]" aria-hidden="true" />
-            <span>New India Assurance &middot; Govt. of India Undertaking</span>
+      <div className="mx-auto grid w-full max-w-7xl gap-7 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-8 xl:gap-10 xl:px-10 xl:py-9">
+        {/* Left column: Niva-Bupa-style verified achievements + compact psychologist reassurance */}
+        <div className="hero-reveal min-w-0 space-y-3 lg:col-span-6">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--teal)]/20 bg-white px-3 py-0.5 text-[11px] font-semibold tracking-wide uppercase text-[var(--teal)] shadow-2xs">
+            <Award className="h-3.5 w-3.5 text-[#c97a00]" aria-hidden="true" />
+            <span>New India Assurance &middot; Est. 1919</span>
           </div>
 
-          <h1 className="space-y-1.5">
-            <span className="block text-3xl leading-[1.08] font-extrabold tracking-tight text-[#0086cc] sm:text-[2.6rem]">
+          <h1 className="space-y-1">
+            <span className="block text-2xl leading-[1.12] font-extrabold tracking-tight text-[#0086cc] sm:text-[2rem]">
               India&rsquo;s Largest Public-Sector Insurer
             </span>
-            <span className="block text-xl leading-snug font-bold text-[var(--ink)] sm:text-2xl">
-              IRDAI-designated D-SII &middot; protecting families since{" "}
+            <span className="block text-base leading-snug font-bold text-[var(--ink)] sm:text-lg">
+              IRDAI-designated D-SII &middot; Govt. of India backed since{" "}
               <span className="text-[#c97a00]">1919</span>
             </span>
           </h1>
 
-          <p className="text-base font-bold text-[var(--ink)] sm:text-lg">
-            38 official New India health plans &mdash; every limit &amp; trade-off shown upfront!
+          <p className="text-sm font-semibold text-[var(--ink)] sm:text-base">
+            38 official health plans &mdash; clear limits &amp; trade-offs upfront.
           </p>
 
-          <blockquote className="rounded-xl border border-[var(--line)] border-l-4 border-l-[var(--sky)] bg-white px-4 py-3.5 shadow-sm">
-            <div className="flex items-start gap-3">
+          <blockquote className="rounded-xl border border-[var(--line)] border-l-4 border-l-[var(--sky)] bg-white px-3.5 py-2.5 shadow-xs">
+            <div className="flex items-start gap-2.5">
               <Quote
-                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--sky)]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sky)]"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-base leading-snug font-semibold text-[var(--ink)]">
+                <p className="text-sm leading-snug font-semibold text-[var(--ink)] sm:text-[0.9375rem]">
                   &ldquo;You don&rsquo;t choose health cover out of fear&mdash;you choose it so everyone you love can breathe easier.&rdquo;
                 </p>
-                <footer className="mt-1 text-xs font-medium text-[var(--muted)] sm:text-sm">
-                  Calm, plain-English guidance for ages 18 to 65+ &middot; Zero sales pressure
+                <footer className="mt-1 text-xs font-medium text-[var(--muted)]">
+                  Calm guidance for ages 18 to 65+ &middot; Zero sales pressure
                 </footer>
               </div>
             </div>
           </blockquote>
 
-          {/* Clean architectural summary strip (no congested boxes) */}
-          <div className="grid grid-cols-3 gap-4 border-y border-[var(--line)] py-3.5">
+          {/* Compact 3-tier summary strip */}
+          <div className="grid grid-cols-3 gap-3 border-y border-[var(--line)] py-2.5">
             <div>
-              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+              <p className="font-editorial text-lg font-bold text-[var(--teal)] sm:text-xl">
                 18–45
               </p>
-              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
+              <p className="text-xs font-medium text-[var(--muted)]">
                 Yuva Bharat
               </p>
             </div>
-            <div className="border-l border-[var(--line)] pl-4">
-              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+            <div className="border-l border-[var(--line)] pl-3">
+              <p className="font-editorial text-lg font-bold text-[var(--teal)] sm:text-xl">
                 45–60
               </p>
-              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
-                New India Mediclaim
+              <p className="text-xs font-medium text-[var(--muted)]">
+                Mediclaim
               </p>
             </div>
-            <div className="border-l border-[var(--line)] pl-4">
-              <p className="font-editorial text-xl font-bold text-[var(--teal)] sm:text-2xl">
+            <div className="border-l border-[var(--line)] pl-3">
+              <p className="font-editorial text-lg font-bold text-[var(--teal)] sm:text-xl">
                 60 &amp; 65+
               </p>
-              <p className="mt-0.5 text-xs font-medium text-[var(--muted)] sm:text-sm">
+              <p className="text-xs font-medium text-[var(--muted)]">
                 Senior Cover
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 pt-0.5">
             <a
               href="#plans"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-5 py-2.5 text-base font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border-2 border-[var(--teal)] bg-white px-4 py-2 text-sm font-semibold text-[var(--teal)] hover:bg-[var(--teal)] hover:text-white transition-colors"
             >
-              <span>Compare the 3 Age Plans</span>
+              <span>Compare 3 Age Plans</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <span className="text-sm font-medium text-[var(--muted)]">
-              DPDP-consented advisor callback · Zero spam
+            <span className="text-xs font-medium text-[var(--muted)] sm:text-sm">
+              DPDP-consented callback &middot; Zero spam
             </span>
           </div>
         </div>
