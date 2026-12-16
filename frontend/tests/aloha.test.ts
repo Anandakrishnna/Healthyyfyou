@@ -169,9 +169,10 @@ describe("Design System & Accessibility Floor", () => {
     const cssPath = path.resolve(process.cwd(), "src", "app", "globals.css");
     const css = fs.readFileSync(cssPath, "utf-8");
 
-    assert.match(css, /--paper:\s*#ffffff;/i);
-    assert.match(css, /--teal:\s*#0b5cab;/i);
-    assert.match(css, /--font-jakarta/);
+    assert.match(css, /--paper:\s*#f8f9fa;/i);
+    assert.match(css, /--surface:\s*#edeeef;/i);
+    assert.match(css, /--teal:\s*#0056d2;/i);
+    assert.match(css, /--font-instrument/);
     assert.match(css, /--font-inter/);
     assert.match(css, /font-size:\s*16px;/);
     assert.match(css, /overflow-x:\s*clip;/);
@@ -182,6 +183,8 @@ describe("Design System & Accessibility Floor", () => {
     const navbarSource = fs.readFileSync(navbarPath, "utf-8");
     assert.doesNotMatch(navbarSource, /href="\/plans"/);
     assert.doesNotMatch(navbarSource, /#policy-guidelines/);
+    assert.match(navbarSource, /href:\s*"\/policy-info"/);
+    assert.match(navbarSource, /href:\s*"\/inquiry"/);
     assert.equal(
       fs.existsSync(path.resolve(process.cwd(), "src", "app", "plans", "page.tsx")),
       false
@@ -189,6 +192,14 @@ describe("Design System & Accessibility Floor", () => {
     assert.equal(
       fs.existsSync(path.resolve(process.cwd(), "src", "components", "ArogyaSnapshot.tsx")),
       false
+    );
+    assert.equal(
+      fs.existsSync(path.resolve(process.cwd(), "src", "app", "policy-info", "page.tsx")),
+      true
+    );
+    assert.equal(
+      fs.existsSync(path.resolve(process.cwd(), "src", "app", "inquiry", "page.tsx")),
+      true
     );
   });
 });

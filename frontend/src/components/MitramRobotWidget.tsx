@@ -66,6 +66,8 @@ export function TinyRobotIcon({ size = 30 }: TinyRobotIconProps) {
 }
 
 interface MitramRobotWidgetProps {
+  open?: boolean;
+  onOpenChange?: (nextOpen: boolean) => void;
   sessionId: string | null;
   onSessionIdChange: (sessionId: string) => void;
   onSelectPolicy: (policy: PolicySummary) => void;
@@ -75,6 +77,8 @@ interface MitramRobotWidgetProps {
 }
 
 export function MitramRobotWidget({
+  open: controlledOpen,
+  onOpenChange,
   sessionId,
   onSessionIdChange,
   onSelectPolicy,
@@ -82,11 +86,20 @@ export function MitramRobotWidget({
   messages: controlledMessages,
   onMessagesChange: controlledSetMessages,
 }: MitramRobotWidgetProps) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [localMessages, setLocalMessages] = useState<ChatMessage[]>([
     INITIAL_MITRAM_MESSAGE,
   ]);
 
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (updater: boolean | ((prev: boolean) => boolean)) => {
+    const nextValue = typeof updater === "function" ? updater(open) : updater;
+    if (onOpenChange) {
+      onOpenChange(nextValue);
+    } else {
+      setUncontrolledOpen(nextValue);
+    }
+  };
   const messages = controlledMessages ?? localMessages;
   const setMessages = controlledSetMessages ?? setLocalMessages;
 

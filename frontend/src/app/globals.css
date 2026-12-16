@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #0f2544;
-  --muted: #4b5d78;
-  --paper: #ffffff;
-  --surface: #f4f7fb;
-  --accent: #c93259;
-  --teal: #0b5cab;
-  --sky: #009fdf;
+  --ink: #1a1a1a;
+  --muted: #686868;
+  --paper: #f8f9fa;
+  --surface: #edeeef;
+  --accent: #0056d2;
+  --teal: #0056d2;
+  --sky: #e7f1ff;
   --rose: #b9382c;
-  --line: #dbe4f0;
+  --line: #c1c1c2;
+  --card-border: #1a1a1a;
 }
 
 html {
@@ -23,7 +24,7 @@ body {
   color: var(--ink);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -32,9 +33,20 @@ h1,
 h2,
 h3,
 h4,
+h5,
+h6,
 .font-editorial {
-  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-instrument), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.perforated-banner {
+  background-color: #5a5d60;
+  background-image: radial-gradient(
+    rgba(26, 26, 26, 0.34) 2.25px,
+    transparent 2.25px
+  );
+  background-size: 18px 18px;
 }
 
 :focus-visible {

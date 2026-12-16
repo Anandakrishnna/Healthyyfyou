@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ExternalLink, PhoneCall } from "lucide-react";
-import { AlohaLogo } from "@/components/AlohaLogo";
 
 interface FooterProps {
   onOpenAdvisor: () => void;
@@ -10,75 +9,102 @@ interface FooterProps {
 
 export function Footer({ onOpenAdvisor }: FooterProps) {
   return (
-    <footer id="contacts" className="w-full scroll-mt-24 bg-[#0c2340] text-white">
-      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 lg:px-10">
-        <div className="grid gap-10 border-b border-white/15 pb-10 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-4">
-            <AlohaLogo inverted />
-            <p className="max-w-sm pt-1 text-base leading-relaxed text-slate-300">
-              Plain-English New India Assurance health plan guidance built for all ages,
-              with verified product limits and official brochures.
+    <footer
+      id="contacts"
+      className="w-full scroll-mt-24 bg-[var(--paper)] text-[var(--ink)]"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8 xl:px-10">
+        <div className="grid gap-10 pb-10 md:grid-cols-12">
+          <div className="space-y-4 md:col-span-5">
+            <p className="max-w-sm text-base leading-relaxed text-[var(--ink)]">
+              Securing your family&rsquo;s future with clear New India Assurance
+              health coverage tailored for every stage of life.
             </p>
+            <div className="flex flex-col items-start gap-1.5 text-sm text-[var(--muted)]">
+              <p>
+                Plain-English summaries; your Policy Schedule, CIS &amp; policy wording
+                govern claims.
+              </p>
+              <p>
+                Quoting and issuance are performed only by an IRDAI-licensed partner with
+                your explicit DPDP consent.
+              </p>
+            </div>
           </div>
 
           <div className="space-y-3 md:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-sky-300">
-              Quick Links &amp; Support
-            </p>
+            <h2 className="font-editorial text-lg font-semibold text-[var(--ink)]">
+              Quick Links
+            </h2>
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-col items-start gap-2.5 text-base"
+            >
+              <Link
+                href="/#plans"
+                className="text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
+              >
+                Insurance Plans
+              </Link>
+              <Link
+                href="/policy-info"
+                className="text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
+              >
+                Individual &amp; Family Info
+              </Link>
+              <Link
+                href="/#faq"
+                className="text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
+              >
+                Client Support &amp; FAQ
+              </Link>
+              <Link
+                href="/inquiry"
+                className="text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
+              >
+                Service Inquiry
+              </Link>
+            </nav>
+          </div>
+
+          <div className="space-y-3 md:col-span-4">
+            <h2 className="font-editorial text-lg font-semibold text-[var(--ink)]">
+              Get in Touch
+            </h2>
             <div className="flex flex-col items-start gap-2.5 text-base">
               <button
                 type="button"
                 onClick={onOpenAdvisor}
-                className="inline-flex min-h-[40px] items-center gap-2 font-semibold text-white hover:text-sky-300"
+                className="inline-flex min-h-[38px] items-center gap-2 font-medium text-[var(--teal)] hover:underline"
               >
                 <PhoneCall className="h-4 w-4" aria-hidden="true" />
                 <span>Request Advisor Callback</span>
               </button>
-              <Link
-                href="/#plans"
-                className="text-slate-300 hover:text-white transition-colors"
+              <a
+                href="mailto:hello@healthyyfyou.com"
+                className="text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
               >
-                Compare Age Plans
-              </Link>
-              <Link
-                href="/#policy-assistant"
-                className="text-slate-300 hover:text-white transition-colors"
-              >
-                Ask Mitram Assistant
-              </Link>
+                hello@healthyyfyou.com
+              </a>
               <a
                 href="https://www.newindia.co.in/health/all-products"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white"
+                className="inline-flex items-center gap-1.5 text-[var(--ink)]/85 hover:text-[var(--teal)] transition-colors"
               >
                 <span>New India Official Catalog</span>
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
-
-          <div className="space-y-3 text-sm leading-relaxed text-slate-300 md:col-span-5">
-            <p className="font-semibold uppercase tracking-wide text-white">
-              Regulatory &amp; DPDP Disclosure
-            </p>
-            <p>
-              Healthyyfyou summarizes public New India Assurance product sheets for
-              clarity and is not an insurance contract or binding premium quote. Your
-              Policy Schedule, Customer Information Sheet (CIS), and policy wording
-              control all claims.
-            </p>
-            <p>
-              Quoting and policy issuance are carried out exclusively by an
-              IRDAI-licensed partner. Personal details are shared only with your
-              explicit DPDP consent.
-            </p>
-          </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-400">
-          <p>© {new Date().getFullYear()} Healthyyfyou</p>
-          <p>Source basis: New India Assurance public product disclosures</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--teal)] pt-6 text-sm text-[var(--ink)]/80">
+          <p>
+            © {new Date().getFullYear()} Healthyyfyou. Plain-English Guide for New
+            India Assurance Policies.
+          </p>
+          <p>Pan-India Digital Health Cover Guidance</p>
         </div>
       </div>
     </footer>
