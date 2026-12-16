@@ -5,7 +5,7 @@ import { SiteChrome, useSiteActions } from "@/components/SiteChrome";
 import { WixHomeSections } from "@/components/WixHomeSections";
 
 function HomeContent() {
-  const { openPolicyDetails, openLeadCapture, openMitramChat } = useSiteActions();
+  const { openPolicyDetails, openLeadCapture } = useSiteActions();
 
   return (
     <>
@@ -13,10 +13,7 @@ function HomeContent() {
         onSelectPolicy={openPolicyDetails}
         onTakePlan={(policy, prefill) => openLeadCapture(policy, prefill)}
       />
-      <WixHomeSections
-        onOpenAdvisor={() => openLeadCapture(null)}
-        onOpenMitram={openMitramChat}
-      />
+      <WixHomeSections onOpenAdvisor={() => openLeadCapture(null)} />
     </>
   );
 }

@@ -40,15 +40,6 @@ h6,
   letter-spacing: -0.015em;
 }
 
-.perforated-banner {
-  background-color: #5a5d60;
-  background-image: radial-gradient(
-    rgba(26, 26, 26, 0.34) 2.25px,
-    transparent 2.25px
-  );
-  background-size: 18px 18px;
-}
-
 :focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;

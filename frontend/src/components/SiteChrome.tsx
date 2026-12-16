@@ -18,7 +18,6 @@ interface SiteActionsContextValue {
     policy?: PolicySummary | null,
     prefill?: LeadPrefillContext
   ) => void;
-  openMitramChat: () => void;
 }
 
 const SiteActionsContext = createContext<SiteActionsContextValue | null>(null);
@@ -36,7 +35,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [leadPolicy, setLeadPolicy] = useState<PolicySummary | null>(null);
   const [leadPrefill, setLeadPrefill] = useState<LeadPrefillContext>({});
-  const [mitramOpen, setMitramOpen] = useState(false);
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     INITIAL_MITRAM_MESSAGE,
@@ -61,13 +59,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const openMitramChat = () => {
-    setMitramOpen(true);
-  };
-
   return (
     <SiteActionsContext.Provider
-      value={{ openPolicyDetails, openLeadCapture, openMitramChat }}
+      value={{ openPolicyDetails, openLeadCapture }}
     >
       <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[var(--paper)]">
         <Navbar onOpenAdvisor={() => openLeadCapture(null)} />
@@ -94,8 +88,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <ScrollButtons />
 
         <MitramRobotWidget
-          open={mitramOpen}
-          onOpenChange={setMitramOpen}
           sessionId={chatSessionId}
           onSessionIdChange={setChatSessionId}
           messages={chatMessages}

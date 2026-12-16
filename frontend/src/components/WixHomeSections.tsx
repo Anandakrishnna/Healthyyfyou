@@ -5,7 +5,6 @@ import { Mail, PhoneCall } from "lucide-react";
 
 interface WixHomeSectionsProps {
   onOpenAdvisor: () => void;
-  onOpenMitram: () => void;
 }
 
 const FAQ_ITEMS = [
@@ -31,10 +30,7 @@ const FAQ_ITEMS = [
   },
 ] as const;
 
-export function WixHomeSections({
-  onOpenAdvisor,
-  onOpenMitram,
-}: WixHomeSectionsProps) {
+export function WixHomeSections({ onOpenAdvisor }: WixHomeSectionsProps) {
   return (
     <>
       {/* SECTION 3: Agency Trust / Expertise You Can Trust */}
@@ -70,31 +66,6 @@ export function WixHomeSections({
               />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: Dark Perforated Mitram AI Advisor Banner */}
-      <section
-        aria-label="Mitram AI Policy Advisor"
-        className="perforated-banner w-full py-12 sm:py-14"
-      >
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8 xl:px-10">
-          <div>
-            <h2 className="text-3xl font-semibold text-white sm:text-4xl">
-              Mitram: Your AI Advisor
-            </h2>
-            <p className="mt-1 text-sm text-white/85 sm:text-base">
-              Ask verified policy questions on waiting periods, room limits, or senior cover.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenMitram}
-            className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--teal)] px-8 py-2.5 text-base font-medium text-white transition-colors hover:bg-[#1a1a1a]"
-          >
-            Chat Now
-          </button>
         </div>
       </section>
 
