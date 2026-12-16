@@ -8,33 +8,6 @@ interface WixHomeSectionsProps {
   onOpenMitram: () => void;
 }
 
-const GENERATION_GUIDES = [
-  {
-    quote:
-      "“Ages 18–45 benefit from starting early: Yuva Bharat covers ₹5 lakh to ₹1 crore across Base, Gold, and Platinum tiers with a shorter 24-month pre-existing wait.”",
-    label: "Ages 18–45 · Yuva Bharat Health Policy",
-    avatar: "/images/hero-advisor.jpg",
-  },
-  {
-    quote:
-      "“Between ages 45–60, locking in continuity protects peak earning years—choose New India Mediclaim solo cover or Floater Mediclaim across 2 to 6 family members.”",
-    label: "Ages 45–60 · New India Mediclaim & Floater",
-    avatar: "/images/family-shield.jpg",
-  },
-  {
-    quote:
-      "“Seniors 60 and 65+ deserve plain clarity without fine-print surprises: Arogya Sanjeevani standardizes limits, while Sixty Plus Mediclaim welcomes fresh 65+ applicants.”",
-    label: "Ages 60 & 65+ · Arogya Sanjeevani & Sixty Plus",
-    avatar: "/images/senior-care.jpg",
-  },
-  {
-    quote:
-      "“Mitram answers waiting-period, room-rent, and AYUSH questions strictly from verified New India product sheets—and discloses trade-offs before any advisor call.”",
-    label: "Every Policy · Honest Trade-Offs Upfront",
-    avatar: "/images/expertise-desk.jpg",
-  },
-] as const;
-
 const FAQ_ITEMS = [
   {
     question: "What are the primary age categories for your insurance plans?",
@@ -96,38 +69,6 @@ export function WixHomeSections({
                 className="h-auto w-full object-cover"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: Staggered 2x2 Editorial Grid (Real Life-Stage Mechanics) */}
-      <section className="w-full bg-[var(--paper)] py-16 sm:py-20">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-10">
-          <h2 className="max-w-xl text-3xl leading-[1.06] font-semibold text-[var(--ink)] sm:text-5xl">
-            Clarity Built for Every Generation
-          </h2>
-
-          <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-x-16 md:gap-y-12">
-            {GENERATION_GUIDES.map((item, idx) => (
-              <article
-                key={item.label}
-                className={`space-y-5 ${idx % 2 === 1 ? "md:mt-14" : ""}`}
-              >
-                <p className="text-base leading-relaxed text-[var(--ink)] sm:text-lg">
-                  {item.quote}
-                </p>
-                <div className="flex items-center gap-4">
-                  <img
-                    src={item.avatar}
-                    alt={item.label}
-                    className="h-14 w-14 shrink-0 rounded-full object-cover"
-                  />
-                  <p className="text-sm font-medium text-[var(--ink)] sm:text-base">
-                    {item.label}
-                  </p>
-                </div>
-              </article>
-            ))}
           </div>
         </div>
       </section>
